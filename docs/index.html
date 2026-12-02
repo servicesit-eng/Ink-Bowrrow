@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ระบบรับ-คืนหมึก</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-initial-ink-id="" data-initial-page="">
+
+  <!-- ========================================== -->
+  <!-- 1. HEADER & NAVIGATION                     -->
+  <!-- ========================================== -->
+  <header class="topbar">
+    <div class="brand brand-health">
+      <div id="brandLogoMark" class="brand-mark">
+        <span id="brandLogoText">INK</span> 
+        <img id="brandLogoImage" class="brand-logo-image hidden" alt="Logo" />
+      </div>
+      <div>
+        <strong>ระบบรับ-คืนหมึก</strong>
+      </div>
+    </div>
+    <nav class="nav">
+      <button id="navForm" type="button">หน้าผู้ใช้งาน</button>
+      <button id="navAdmin" type="button">หน้า Admin</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ========================================== -->
+    <!-- 2. USER FORM PAGE                          -->
+    <!-- ========================================== -->
+    <section id="formPage">
+      <div class="grid user-workspace">
+        <div class="card user-form-card">
+          <div class="section-heading">
+            <div><p class="section-kicker">ทำรายการประจำวัน</p><h2>ยืม–คืนหมึก</h2><p class="muted small">เลือกเครื่องพิมพ์ก่อน ระบบจะแสดงเฉพาะหมึกที่ใช้กับเครื่องนั้น</p></div>
+            <span class="section-badge">พร้อมใช้งาน</span>
+          </div>
+          <form id="transactionForm">
+            <section class="user-step">
+              <div class="step-heading"><span class="step-num">1</span><div><b>เลือกเครื่องพิมพ์</b><small>ค้นหาจากชื่อ รุ่น หรือสถานที่</small></div></div>
+              <label class="sr-only" for="printerSearch">ค้นหาเครื่องพิมพ์</label>
+              <input id="printerSearch" type="search" placeholder="ค้นหาเครื่องพิมพ์…" autocomplete="off" />
+              <div id="userPrinterList" class="user-printer-list" aria-live="polite"><p class="muted small">กำลังโหลดเครื่องพิมพ์…</p></div>
+              <input id="selectedPrinterId" type="hidden" />
+            </section>
+            <section class="user-step">
+              <div class="step-heading"><span class="step-num">2</span><div><b>เลือกหมึกและจำนวน</b><small>ใส่จำนวนยืม และปรับจำนวนคืนได้เป็นรายชนิด</small></div></div>
+              <label class="sr-only" for="inkSearch">ค้นหาชนิดหมึก</label><input id="inkSearch" type="search" placeholder="ค้นหาชนิดหมึกในเครื่องนี้…" />
+              <div class="user-ink-shortcuts"><button id="selectAllUserInksBtn" type="button" class="btn-ghost">เลือกครบทุกสี</button><button id="clearUserInksBtn" type="button" class="btn-ghost">ล้างที่เลือก</button><div id="userCustomShortcuts" class="user-custom-shortcuts hidden" aria-label="ปุ่มลัดเลือกหมึก"></div></div>
+              <div id="userInkOptions" class="user-ink-options"><p class="muted small">เลือกเครื่องพิมพ์ก่อน</p></div>
+              <h4 class="user-step-subheading">3 · ระบุจำนวนของเก่าที่คืน</h4>
+              <p class="inline-help warning-help">ติ๊ก “คืนเก่า” ในแต่ละชนิด ระบบตั้งจำนวนคืนให้เท่ากับจำนวนยืม และแก้ไขได้ หมึกเก่าที่คืนไม่เพิ่มกลับเข้าสต๊อก</p>
+            </section>
+            <section class="user-step user-borrower-step">
+              <div class="step-heading"><span class="step-num">4</span><div><b>ข้อมูลผู้ทำรายการ</b><small>พิมพ์ชื่อและหน่วยงานเป็นตัวอักษรเท่านั้น</small></div></div>
+              <div class="user-identity-grid">
+                <div><label for="borrowerName">ชื่อผู้ทำรายการ</label><input id="borrowerName" name="borrowerName" list="borrowerNameSuggestions" placeholder="เช่น นายสมชาย ใจดี" autocomplete="name" data-letters-only="true" required /><datalist id="borrowerNameSuggestions"></datalist></div>
+                <div><label for="department">หน่วยงาน / ห้อง / แผนก</label><input id="department" name="department" list="departmentSuggestions" placeholder="เช่น งานธุรการ" autocomplete="organization" data-letters-only="true" required /><datalist id="departmentSuggestions"></datalist></div>
+              </div>
+            </section>
+            <label for="note">หมายเหตุ (ถ้ามี)</label>
+            <textarea id="note" name="note" rows="2" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+            <div class="form-actions user-submit-bar">
+              <div><strong id="userTransactionSummary">ยังไม่ได้เลือกหมึก</strong><span id="serverTime" class="small muted"></span></div>
+              <button id="submitTransactionBtn" class="btn-primary" type="submit">บันทึกรายการ</button>
+            </div>
+          </form>
+        </div>
+        <div class="card stock-panel">
+          <div class="section-heading">
+            <div><p class="section-kicker">สถานะคงคลัง</p><h2>สต๊อกหมึกปัจจุบัน</h2><p class="stock-panel-caption">เลือกเครื่องทางซ้าย · ตรวจจำนวนคงเหลือและเครื่องที่ใช้ร่วมกันได้</p></div>
+            <span class="section-badge section-badge-neutral">อัปเดตล่าสุด</span>
+          </div>
+          <div id="stockList" class="stock-list">
+            <p class="muted">กำลังโหลดข้อมูล...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. ADMIN PAGE                              -->
+    <!-- ========================================== -->
+    <section id="adminPage" class="hidden">
+      <!-- Admin Login Card -->
+      <div id="adminLoginCard" class="card">
+        <div class="login-brand-mark" aria-hidden="true"><span id="loginBrandText">INK</span><img id="loginBrandImage" class="login-brand-image hidden" alt="" /></div>
+        <p class="login-kicker">SECURE ADMIN AREA</p>
+        <h2>เข้าสู่ระบบผู้ดูแล</h2>
+        <p class="muted login-description">จัดการสต๊อก ประวัติรายการ และการตั้งค่าระบบ</p>
+        <form id="adminLoginForm">
+          <label for="adminEmail">อีเมล Admin</label>
+          <input id="adminEmail" type="email" placeholder="service.dontum@gmail.com" autocomplete="username" required />
+          
+          <label for="adminPassword">Password</label>
+          <input id="adminPassword" type="password" placeholder="กรอกรหัสผ่าน Admin" autocomplete="current-password" required />
+          
+          <div class="form-actions">
+            <button class="btn-primary">เข้าสู่ระบบ</button>
+          </div>
+        </form>
+      </div>
+      
+      <!-- Admin Dashboard Panel -->
+      <div id="adminPanel" class="hidden">
+        <div class="admin-shell">
+          <!-- Sidebar Navigation -->
+          <nav class="admin-sidebar">
+            <button type="button" class="admin-tab-btn" data-tab="overview"><span class="tab-icon">▦</span> ภาพรวม</button>
+            <button type="button" class="admin-tab-btn" data-tab="inks"><span class="tab-icon">▤</span> จัดการชนิดหมึก</button>
+            <button type="button" class="admin-tab-btn" data-tab="printers"><span class="tab-icon">▣</span> เครื่องพิมพ์</button>
+            <button type="button" class="admin-tab-btn" data-tab="history"><span class="tab-icon">🕘</span> ประวัติรายการ</button>
+            <button type="button" class="admin-tab-btn" data-tab="settings"><span class="tab-icon">⚙</span> ตั้งค่า</button>
+          </nav>
+          <label class="mobile-admin-menu-label" for="mobileAdminTabSelect">เมนู Admin</label>
+          <select id="mobileAdminTabSelect" class="mobile-admin-menu" aria-label="เลือกเมนู Admin">
+            <option value="overview">ภาพรวม</option>
+            <option value="inks">จัดการชนิดหมึก</option>
+            <option value="printers">เครื่องพิมพ์</option>
+            <option value="history">ประวัติรายการ</option>
+            <option value="settings">ตั้งค่า</option>
+          </select>
+          
+          <div class="admin-main">
+            <div class="admin-panel-header">
+              <div>
+                <h2 style="margin-bottom:2px;">Admin Dashboard</h2>
+                <p class="small" id="adminCurrentUser">Admin: -</p>
+              </div>
+              <div class="form-actions" style="margin:0; padding:0; border:0;">
+                <button type="button" class="btn-danger" id="logoutBtn">Logout</button>
+              </div>
+            </div>
+            
+            <!-- Tab: ภาพรวม -->
+            <div class="admin-tab-panel hidden" data-tab-panel="overview">
+              <div class="card">
+                <h3>สรุปสถานะระบบ</h3>
+                <div class="stat-grid">
+                  <div class="stat">ชนิดหมึกทั้งหมด <b id="statTotalTypes">0</b></div>
+                  <div class="stat">เปิดใช้งาน <b id="statActiveTypes">0</b></div>
+                  <div class="stat">Stock รวม <b id="statTotalStock">0</b></div>
+                  <div class="stat">ต่ำกว่าขั้นต่ำ <b id="statLowStock">0</b></div>
+                  <div class="stat">รายการทั้งหมด <b id="statTransactionCount">0</b></div>
+                  <div class="stat">หมึกเก่าที่คืนรวม <b id="statReturnedQtyTotal">0</b></div>
+                </div>
+                <div id="printerConfigWarnings" aria-live="polite"></div>
+              </div>
+              <div class="card chart-card">
+                <div class="card-title-row">
+                  <div>
+                    <h3>กราฟสต๊อกหมึก</h3>
+                    <p class="small muted">เปรียบเทียบจำนวนคงเหลือกับจำนวนขั้นต่ำของหมึกแต่ละชนิด</p>
+                  </div>
+                  <span id="stockChartSummary" class="small muted"></span>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="stockChart" aria-label="กราฟแสดงสต๊อกหมึกแต่ละชนิด" role="img"></canvas>
+                </div>
+                <div class="card-title-row chart-subtitle"><div><h3>ยอดใช้งานรายเดือน</h3><p class="small muted">จำนวนหมึกที่เบิกในช่วง 6 เดือนล่าสุด</p></div></div>
+                <div class="chart-wrap monthly-chart-wrap">
+                  <canvas id="monthlyUsageChart" aria-label="กราฟยอดใช้งานหมึกรายเดือน" role="img"></canvas>
+                </div>
+              </div>
+              <div class="dashboard-grid">
+                <div class="card dashboard-list-card"><div class="card-title-row"><div><h3>รายการล่าสุด</h3><p class="small muted">รายการรับ-คืนล่าสุด</p></div></div><div id="dashboardLatestList" class="dashboard-list"><p class="muted small">ยังไม่มีรายการ</p></div></div>
+                <div class="card dashboard-list-card"><div class="card-title-row"><div><h3>รายการวันนี้</h3><p class="small muted" id="dashboardTodayDate">-</p></div></div><div id="dashboardTodaySummary" class="today-summary"></div><div id="dashboardTodayList" class="dashboard-list"><p class="muted small">ยังไม่มีรายการวันนี้</p></div></div>
+                <div class="card dashboard-list-card"><div class="card-title-row"><div><h3>หมึกใกล้หมด</h3><p class="small muted">คงเหลือไม่เกินจำนวนขั้นต่ำ</p></div></div><div id="dashboardLowStockList" class="dashboard-list"><p class="muted small">ไม่มีรายการแจ้งเตือน</p></div></div>
+                <div class="card dashboard-list-card alert-card"><div class="card-title-row"><div><h3>แจ้งเตือนระบบ</h3><p class="small muted">ตรวจสอบรายการที่ควรดำเนินการ</p></div></div><div id="dashboardAlertsList" class="dashboard-list"><p class="muted small">ระบบปกติ</p></div></div>
+              </div>
+            </div>
+            
+            <!-- Tab: จัดการชนิดหมึก -->
+            <div class="admin-tab-panel hidden" data-tab-panel="inks">
+              <div class="card">
+                <h3>เพิ่มชนิดหมึกใหม่</h3>
+                <form id="addInkForm">
+                  <label for="newInkName">ชื่อชนิดหมึก</label>
+                  <input id="newInkName" placeholder="เช่น หมึก A 85A กล่องสีน้ำเงิน" required />
+                  <label for="newInkDescription">คำอธิบายเพิ่มเติม</label>
+                  <textarea id="newInkDescription" maxlength="240" placeholder="เช่น ใช้กับเครื่องพิมพ์ห้องตรวจ 2"></textarea>
+                  
+                  <div class="color-field-grid" style="margin-top:12px;">
+                    <div>
+                      <label for="newStockQty">จำนวนเริ่มต้น</label>
+                      <input id="newStockQty" type="number" min="0" step="1" value="0" required />
+                    </div>
+                    <div>
+                      <label for="newMinQty">จำนวนขั้นต่ำ</label>
+                      <input id="newMinQty" type="number" min="0" step="1" value="0" required />
+                    </div>
+                  </div>
+                  
+                  <div class="color-field-grid ink-type-fields">
+                    <div><label for="newInkCategory">ประเภทหมึก</label><select id="newInkCategory"><option value="TONER">Toner / ตลับ</option><option value="REFILL_INK">หมึกเติม</option></select></div>
+                    <div><label for="newInkColorCode">รหัสสี</label><select id="newInkColorCode"><option value="">ไม่ระบุ</option><option value="K">K · ดำ</option><option value="C">C · ฟ้า</option><option value="M">M · แดงม่วง</option><option value="Y">Y · เหลือง</option></select></div>
+                    <div><label for="newInkUnit">หน่วยนับ</label><input id="newInkUnit" value="ตลับ" maxlength="20" required /></div>
+                  </div>
+                  <label for="newInkImageUrl">รูปหมึก: ลิงก์รูปหรือแนบไฟล์</label>
+                  <input id="newInkImageUrl" type="url" placeholder="https://..." />
+                  <input id="newInkImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+                  <input id="newInkImageFileName" type="hidden" />
+                  <div id="newInkImagePreview" class="ink-image-preview muted small">ยังไม่มีรูปตัวอย่าง</div>
+                  <input id="newInkColor" type="hidden" value="#0f9f8f" />
+                  <input id="newPrinterColor" type="hidden" value="#0f9f8f" />
+                  
+                  <div class="form-actions">
+                    <button class="btn-success">เพิ่มชนิดหมึก</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="card">
+                <h3>สร้างชุดหมึกเติม 4 สี</h3><p class="small muted">สร้างรายการ K, C, M, Y พร้อมกัน เช่น Epson 003</p>
+                <form id="addInkSetForm">
+                  <div class="color-field-grid"><div><label for="inkSetBaseName">ชื่อชุดหมึก *</label><input id="inkSetBaseName" placeholder="เช่น Epson 003" required /></div><div><label for="inkSetUnit">หน่วย</label><input id="inkSetUnit" value="ขวด" maxlength="20" required /></div></div>
+                  <div class="color-field-grid"><div><label for="inkSetStock">จำนวนเริ่มต้นต่อสี</label><input id="inkSetStock" type="number" min="0" step="1" value="0" required /></div><div><label for="inkSetMinimum">จำนวนขั้นต่ำต่อสี</label><input id="inkSetMinimum" type="number" min="0" step="1" value="0" required /></div></div>
+                  <div class="form-actions"><button class="btn-primary" type="submit">สร้าง K / C / M / Y</button></div>
+                </form>
+              </div>
+              
+              <div class="card">
+                <div class="card-title-row">
+                  <h3>รายการชนิดหมึก</h3>
+                  <div class="ink-bulk-actions"><label class="ink-filter-label" for="inkTypeFilter">กรอง<select id="inkTypeFilter"><option value="ALL">ทุกประเภท</option><option value="UNSET">ยังไม่ระบุประเภท</option><option value="TONER">Toner</option><option value="REFILL_INK">หมึกเติม</option></select></label>
+                    <button id="enableAllInksBtn" type="button" class="btn-success">เปิดใช้งานทั้งหมด</button>
+                    <button id="disableAllInksBtn" type="button" class="btn-danger">ปิดใช้งานทั้งหมด</button>
+                    <button id="saveAllInksBtn" type="button" class="btn-primary">บันทึกทั้งหมด</button>
+                  </div>
+                </div>
+                <p class="muted small">ตั้งค่าได้รายชนิดหมึก: ค่าเริ่มต้นบังคับคืน และเลือกได้ว่าต้องคืนหมึกชนิดเดิมหรือไม่</p>
+                <div class="table-wrap">
+                  <table class="ink-admin-table">
+                    <thead>
+                      <tr>
+                        <th>ชื่อหมึก</th>
+                        <th>ประเภท</th><th>รหัสสี</th><th>หน่วย</th><th>คำอธิบาย</th><th>นโยบายคืน</th>
+                        <th>คงเหลือ</th>
+                        <th>ขั้นต่ำ</th>
+                        <th>สถานะ</th>
+                        <th>จัดการ</th>
+                      </tr>
+                    </thead>
+                    <tbody id="inkTableBody">
+                      <tr><td colspan="11">ยังไม่มีข้อมูล</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: printer setup -->
+            <div class="admin-tab-panel hidden" data-tab-panel="printers">
+              <div class="card">
+                <div class="card-title-row"><div><h3>จัดการเครื่องพิมพ์</h3><p class="small muted">เพิ่มชื่อ รุ่น สถานที่ และรูป เพื่อให้ผู้ใช้เลือกได้ตรงเครื่อง</p></div></div>
+                <form id="printerForm">
+                  <input id="printerId" type="hidden" />
+                  <input id="printerImageUrl" type="hidden" /><input id="printerImageFileId" type="hidden" /><input id="printerImageFileName" type="hidden" />
+                  <div class="printer-form-grid">
+                    <div><label for="printerName">ชื่อเรียกเครื่องพิมพ์ *</label><input id="printerName" maxlength="80" placeholder="เช่น เครื่องพิมพ์ห้องยา" required /></div>
+                    <div><label for="printerModel">รุ่น</label><input id="printerModel" maxlength="80" placeholder="เช่น Brother HL-L2375DW" /></div>
+                    <div><label for="printerLocation">ที่ตั้ง / หน่วยงาน</label><input id="printerLocation" maxlength="100" placeholder="เช่น ห้องยา ชั้น 1" /></div>
+                    <div><label for="printerSortOrder">ลำดับแสดง</label><input id="printerSortOrder" type="number" min="0" step="1" value="0" /></div>
+                  </div>
+                  <div class="printer-image-form">
+                    <div id="printerImagePreview" class="printer-image-preview">ยังไม่มีรูป</div>
+                    <div><label for="printerImageFile">รูปเครื่องพิมพ์</label><input id="printerImageFile" type="file" accept="image/png,image/jpeg,image/webp" /><small class="muted">PNG, JPG หรือ WEBP; ระบบย่อรูปก่อนอัปโหลด</small></div>
+                    <label class="checkbox-line"><input id="printerIsActive" type="checkbox" checked /> เปิดใช้งาน</label>
+                  </div>
+                  <div class="form-actions"><button class="btn-primary" type="submit">บันทึกเครื่องพิมพ์</button><button id="clearPrinterFormBtn" class="btn-ghost" type="button">ล้างฟอร์ม</button></div>
+                </form>
+              </div>
+              <div class="printer-admin-layout">
+                <div class="card"><div class="card-title-row"><div><h3>รายการเครื่องพิมพ์</h3><p class="small muted">ปิดใช้งานเมื่อเลิกใช้ เพื่อเก็บประวัติเดิมไว้</p></div></div><div id="printerAdminList" class="printer-admin-list"></div><details class="legacy-printer-images"><summary>รูปเครื่องพิมพ์เดิมที่ยังไม่ได้ย้าย</summary><div id="legacyPrinterImageList" class="printer-admin-list"></div></details></div>
+                <div class="card"><h3>จับคู่ชนิดหมึก</h3><label for="printerMappingTarget">เลือกเครื่องพิมพ์</label><select id="printerMappingTarget"><option value="">เลือกเครื่องพิมพ์</option></select><div id="printerInkChecklist" class="printer-ink-checklist"><p class="muted small">เลือกเครื่องพิมพ์ก่อน</p></div><button id="savePrinterMappingsBtn" type="button" class="btn-primary">บันทึกการจับคู่</button><section id="printerShortcutManager" class="printer-shortcut-admin hidden"><h4>ปุ่มลัดเลือกหมึกสำหรับ User</h4><p class="small muted">สร้างชุดเลือก เช่น “เฉพาะดำ” หรือ “ชุดสี” โดยเลือกจากหมึกที่จับคู่ไว้</p><div id="printerShortcutList" class="printer-shortcut-list"></div><label for="printerShortcutName">ชื่อปุ่มลัด</label><input id="printerShortcutName" maxlength="30" placeholder="เช่น เฉพาะดำ" /><div id="printerShortcutInkOptions" class="printer-shortcut-ink-options"></div><button id="addPrinterShortcutBtn" type="button" class="btn-ghost">เพิ่มปุ่มลัด</button></section></div>
+              </div>
+            </div>
+            
+            <!-- Tab: ประวัติรายการ -->
+            <div class="admin-tab-panel hidden" data-tab-panel="history">
+              <div class="card">
+                <h3>ประวัติรับ-คืนล่าสุด</h3>
+                <div class="history-filter-grid"><div><label for="historyDateFrom">ตั้งแต่วันที่</label><input id="historyDateFrom" type="date" /></div><div><label for="historyDateTo">ถึงวันที่</label><input id="historyDateTo" type="date" /></div><div><label for="historyPrinterFilter">เครื่องพิมพ์</label><select id="historyPrinterFilter"><option value="">ทุกเครื่อง</option></select></div><div><label for="historyInkFilter">ชนิดหมึก</label><select id="historyInkFilter"><option value="">ทุกชนิด</option></select></div><div><label for="historyBorrowerFilter">ค้นหาผู้ทำรายการ</label><input id="historyBorrowerFilter" type="search" placeholder="ชื่อผู้ทำรายการ" /></div></div>
+                <div class="table-wrap">
+                  <table class="history-table transaction-history-table">
+                    <thead>
+                      <tr><th>วันที่</th><th>เครื่องพิมพ์</th><th>ผู้ทำรายการ</th><th>รายการหมึก</th><th>หมายเหตุ</th><th>จัดการ</th></tr>
+                    </thead>
+                    <tbody id="recentTxBody">
+                      <tr><td colspan="6">ยังไม่มีรายการ</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card">
+                <h3>หมึกเก่า/ตลับเก่าที่คืนล่าสุด</h3>
+                <div class="table-wrap">
+                  <table class="audit-table">
+                    <thead>
+                      <tr>
+                        <th>วันที่คืน</th><th>ชนิดหมึก</th><th>จำนวน</th><th>ผู้คืน</th><th>หน่วยงาน</th><th>หมายเหตุ</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recentReturnBody">
+                      <tr><td colspan="6">ยังไม่มีรายการคืนหมึกเก่า</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Tab: ตั้งค่า -->
+            <div class="admin-tab-panel hidden" data-tab-panel="settings">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3>สำรองข้อมูล (Backup)</h3>
+                </div>
+                <p class="muted small">การสำรองข้อมูลจะตั้งจาก Supabase Database backups หรือระบบสำรองภายนอกหลังย้ายระบบเสร็จ ปุ่มสำรอง Google Drive ของ Apps Script เดิมไม่ทำงานใน GitHub Pages</p>
+              </div>
+              
+              <div class="card">
+                <h3>ตั้งค่า Logo เว็บไซต์</h3>
+                <form id="siteLogoForm">
+                  <label for="siteLogoText">ข้อความ Logo สำรอง</label>
+                  <input id="siteLogoText" maxlength="12" placeholder="เช่น INK" />
+                  
+                  <label for="siteLogoImageUrl">ลิงก์รูป Logo</label>
+                  <input id="siteLogoImageUrl" type="url" placeholder="https://..." />
+                  <input id="siteLogoImageFileId" type="hidden" />
+                  <input id="siteLogoImageFileName" type="hidden" />
+                  
+                  <label for="siteLogoImageFile">แนบไฟล์รูป Logo</label>
+                  <input id="siteLogoImageFile" type="file" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" />
+                  <div class="small">รองรับ PNG, JPG, WEBP, GIF ขนาดไม่เกิน 5 MB หรือใส่ลิงก์รูปโดยตรง</div>
+                  
+                  <div id="siteLogoPreview" class="image-preview-box hidden">
+                    <div class="image-preview-title">ตัวอย่าง Logo</div>
+                    <img id="siteLogoPreviewImg" class="site-logo-preview-img" alt="ตัวอย่าง Logo" />
+                    <button id="clearSiteLogoImageBtn" type="button" class="btn-danger image-clear-btn">ลบรูป Logo</button>
+                  </div>
+                  
+                  <div class="form-actions">
+                    <button class="btn-primary">บันทึก Logo</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-title-row">
+                  <div><h3>รายชื่อผู้รับอีเมลแจ้งเตือน</h3><p class="small muted">บันทึกรายชื่อผู้รับไว้ก่อน การส่งอีเมลอัตโนมัติต้องตั้งค่า Edge Function และผู้ให้บริการอีเมลเพิ่มเติม</p></div>
+                </div>
+                <form id="notificationEmailForm" class="inline-form">
+                  <label for="notificationEmail">เพิ่มอีเมลผู้รับ</label>
+                  <div class="inline-form-row"><input id="notificationEmail" type="email" placeholder="admin@example.com" required /><button class="btn-primary">เพิ่มอีเมล</button></div>
+                </form>
+                <div id="notificationEmailList" class="email-list"><p class="muted small">ยังไม่มีอีเมลแจ้งเตือน</p></div>
+              </div>
+              
+              <div class="card">
+                <h3>เปลี่ยนรหัสผ่าน Admin</h3>
+                <form id="changePasswordForm">
+                  <label for="oldPassword">รหัสผ่านเดิม</label>
+                  <input id="oldPassword" type="password" autocomplete="current-password" required />
+                  
+                  <label for="newPassword">รหัสผ่านใหม่</label>
+                  <input id="newPassword" type="password" minlength="8" autocomplete="new-password" required />
+                  
+                  <div class="form-actions">
+                    <button class="btn-primary">เปลี่ยนรหัสผ่าน</button>
+                  </div>
+                </form>
+              </div>
+              
+              <div class="card">
+                <h3>การจัดการบัญชี Admin</h3>
+                <p class="muted small">บัญชีและการปลดล็อกจัดการผ่าน Supabase Authentication ใน Dashboard ของโครงการ</p>
+              </div>
+
+              <div class="card">
+                <h3>บันทึกความปลอดภัย (Audit Log)</h3>
+                <p class="muted small">บันทึกการเปลี่ยนแปลงข้อมูลและรายการธุรกรรมล่าสุด 30 รายการ</p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>เวลา</th><th>ผู้ใช้งาน</th><th>การกระทำ</th><th>เป้าหมาย</th><th>รายละเอียด</th></tr>
+                    </thead>
+                    <tbody id="recentAuditBody">
+                      <tr><td colspan="5">ยังไม่มีบันทึก</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            
+          </div> <!-- End admin-main -->
+        </div> <!-- End admin-shell -->
+      </div> <!-- End adminPanel -->
+    </section>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 4. FOOTER & GLOBAL UI ELEMENTS             -->
+  <!-- ========================================== -->
+  <footer class="site-footer">
+    Copyright© By Dontum Hospital
+  </footer>
+  
+  <div id="loading" class="loading">กำลังดำเนินการ...</div>
+  <div id="toast" class="toast"></div>
+
+  <div id="transactionReviewModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="transactionReviewTitle">
+    <div class="modal-card review-modal-card">
+      <p class="section-kicker">ตรวจสอบก่อนบันทึก</p><h3 id="transactionReviewTitle">ยืนยันรายการยืม–คืน</h3>
+      <div id="transactionReviewContent" class="transaction-review-content"></div>
+      <div class="modal-actions"><button id="cancelTransactionReviewBtn" type="button" class="btn-ghost">กลับไปแก้ไข</button><button id="confirmTransactionBtn" type="button" class="btn-primary">ยืนยันและบันทึก</button></div>
+    </div>
+  </div>
+
+  <!-- Modal: แก้ไขจำนวนรายการโดย Admin (กรณี User กรอกจำนวนผิด) -->
+  <div id="correctTxModal" class="modal-overlay">
+    <div class="modal-card">
+      <h3>แก้ไขจำนวนรายการ</h3>
+      <p class="muted small" id="correctTxSummary"></p>
+
+      <form id="correctTxForm">
+        <input type="hidden" id="correctTxId" />
+        <input type="hidden" id="correctItemId" />
+
+        <label for="correctBorrowQty">จำนวนรับใหม่ (แก้ไข)</label>
+        <input id="correctBorrowQty" type="number" min="1" step="1" required />
+
+        <div id="correctReturnQtyBox" class="hidden">
+          <label for="correctReturnQty">จำนวนคืนใหม่ (ใส่ 0 หากไม่มี)</label>
+          <input id="correctReturnQty" type="number" min="0" step="1" />
+        </div>
+
+        <label for="correctReason">เหตุผลในการแก้ไข <span class="muted small">(บังคับกรอก อย่างน้อย 5 ตัวอักษร)</span></label>
+        <textarea id="correctReason" placeholder="เช่น ผู้ใช้งานกรอกจำนวนผิด จำนวนที่ถูกต้องคือ..." required></textarea>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="cancelCorrectTxBtn">ยกเลิก</button>
+          <button type="submit" class="btn-warning">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: ยกเลิกรายการรับหมึกซ้ำโดย Admin -->
+  <div id="cancelTxModal" class="modal-overlay">
+    <div class="modal-card">
+      <h3>ยกเลิกรายการรับหมึก</h3>
+      <p class="muted small" id="cancelTxSummary"></p>
+      <form id="cancelTxForm">
+        <input type="hidden" id="cancelTxId" />
+        <label for="cancelReason">เหตุผลในการยกเลิก <span class="muted small">(บังคับกรอก อย่างน้อย 5 ตัวอักษร)</span></label>
+        <textarea id="cancelReason" placeholder="เช่น ทำรายการซ้ำกับรายการก่อนหน้า" required></textarea>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="cancelCancelTxBtn">ย้อนกลับ</button>
+          <button type="submit" class="btn-danger">ยืนยันยกเลิกรายการ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
