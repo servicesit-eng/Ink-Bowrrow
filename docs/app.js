@@ -240,10 +240,9 @@
     bindChange('historyInkFilter', filterHistoryTransactions);
     bindChange('historyDateFrom', filterHistoryTransactions);
     bindChange('historyDateTo', filterHistoryTransactions);
-    bindClick('returnEnabled', toggleReturnBox);
     bindClick('borrowInkId', updateSelectedInkInfo);
     bindClick('returnInkId', updateSelectedInkInfo);
-    bindInput('borrowQty', function () { updateSelectedInkInfo(); syncReturnQtyWithBorrowQty(); });
+    bindInput('borrowQty', updateSelectedInkInfo);
     bindInput('returnQty', updateSelectedInkInfo);
     bindClick('saveAllInksBtn', saveAllInks);
     bindChange('inkTypeFilter', filterInkTableRows);
@@ -376,7 +375,6 @@
     renderUserPrinters();
     renderUserInkOptions();
     updateSelectedInkInfo();
-    toggleReturnBox();
     text('serverTime', data.serverTime || '');
     applyLogoSettings(state.logo);
     restoreRecentUserProfile();
