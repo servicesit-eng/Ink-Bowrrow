@@ -12,7 +12,7 @@
 
 ## ตั้งค่า Supabase
 
-1. ตรวจว่าตารางมีโครงสร้างตาม `supabase/reference/initial-schema.sql` (ไฟล์นี้เป็นตัวอย่างโครงสร้างเดิม **ห้ามรันซ้ำ** หากสร้างตารางไว้แล้ว) สำหรับโปรเจกต์ Primary งานนี้ migrations ที่ deploy แล้วคือ `202612020001`, `202612020002`, `202612020003` และ `20261202090000_gas_style_public_transaction.sql` ตามลำดับ
+1. ตรวจว่าตารางมีโครงสร้างตาม `supabase/reference/initial-schema.sql` (ไฟล์นี้เป็นตัวอย่างโครงสร้างเดิม **ห้ามรันซ้ำ** หากสร้างตารางไว้แล้ว) สำหรับโปรเจกต์ Primary งานนี้ migrations ที่ deploy แล้วคือ `20261202073900`, `20261202073908`, `20261202074107` และ `20261202082750` ตามลำดับ ส่วนไฟล์ source ของ migration ล่าสุดอยู่ที่ `supabase/migrations/20261202090000_gas_style_public_transaction.sql`
 2. ใน Storage สร้าง bucket ชื่อ `ink-images` และตั้งเป็น Public เพื่อให้ browser แสดงรูปได้ การอัปโหลดผ่าน API จำกัดชนิดเป็น PNG/JPG/WEBP/GIF และไม่เกิน 5 MB
 3. หากต้องการทำซ้ำในโครงการอื่น ให้ติดตั้ง Supabase CLI แล้วเปิด PowerShell ในโฟลเดอร์นี้ จากนั้นเชื่อมโครงการและ deploy function:
 
