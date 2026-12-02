@@ -113,12 +113,9 @@
     }
     if (!publicActions[functionName] && callArgs.length && callArgs[0] === state.adminToken) callArgs.shift();
     if (!supabaseConfig.url || !supabaseConfig.publishableKey) return Promise.reject(new Error('กรุณาตั้งค่า URL และ Publishable key ใน config.js'));
-    if (!supabaseClient) return Promise.reject(new Error('โหลด Supabase SDK ไม่สำเร็จ'));
 
-    return supabaseClient.auth.getSession().then(function (authResult) {
-      if (authResult.error) throw authResult.error;
+    function sendRequest(session) {
       var headers = { 'Content-Type': 'application/json', apikey: supabaseConfig.publishableKey };
-      var session = authResult.data && authResult.data.session;
       if (session && session.access_token) headers.Authorization = 'Bearer ' + session.access_token;
       var controller = new AbortController();
       var timer = window.setTimeout(function () { controller.abort(); }, SERVER_CALL_TIMEOUT_MS);
@@ -134,6 +131,15 @@
         if (error && error.name === 'AbortError') throw new Error('Server ใช้เวลานานเกินไป กรุณาลองใหม่อีกครั้ง');
         throw error;
       }).finally(function () { window.clearTimeout(timer); });
+    }
+
+    // User actions do not require a Supabase Auth session. Avoid waiting on
+    // the Auth client for the public page; only Admin actions need a token.
+    if (publicActions[functionName]) return sendRequest(null);
+    if (!supabaseClient) return Promise.reject(new Error('โหลด Supabase SDK ไม่สำเร็จ'));
+    return supabaseClient.auth.getSession().then(function (authResult) {
+      if (authResult.error) throw authResult.error;
+      return sendRequest(authResult.data && authResult.data.session);
     });
   }
 
@@ -1604,3 +1610,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 }());
+
