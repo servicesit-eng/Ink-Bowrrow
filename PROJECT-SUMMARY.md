@@ -36,6 +36,7 @@
 | `supabase/functions/ink-api/index.ts` | API สำหรับอ่าน/บันทึกข้อมูลและตรวจสิทธิ์ Admin |
 | `supabase/migrations/202612020001_submit_printer_transaction.sql` | RPC สำหรับบันทึกรายการยืม-คืนและปรับ stock |
 | `supabase/migrations/202612020002_admin_transaction_actions.sql` | RPC สำหรับการแก้ไข/ยกเลิกรายการโดย Admin |
+| `supabase/migrations/202612020003_ink_images_mapping_security.sql` | mapping เครื่องพิมพ์-หมึก, Storage bucket และการปิดสิทธิ์ฟังก์ชัน legacy |
 | `supabase/reference/initial-schema.sql` | ตัวอย่าง schema อ้างอิง ไม่ควรรันซ้ำบนฐานที่มีตารางอยู่แล้ว |
 | `supabase/config.toml` | การตั้งค่า Edge Function |
 | `README.md` | วิธีตั้งค่าและเผยแพร่ฉบับเต็ม |
@@ -53,10 +54,10 @@
 
 - `docs/config.js` ใส่ URL และ Publishable key ของโปรเจกต์เป้าหมายแล้ว; ห้ามแทนด้วย Secret/service-role key
 - ใน README กำหนดให้รัน migrations ตามลำดับ แต่สถานะการ deploy ล่าสุดของ migrations และ Edge Function ยังไม่มีหลักฐานยืนยันในชุดไฟล์นี้
-- ต้องตรวจว่ามี Storage bucket `ink-images` แล้ว และตั้ง policy ให้เหมาะกับการอ่านรูป/อัปโหลดของ Admin
+- มี Storage bucket `ink-images` แล้ว; การอัปโหลดให้ Edge Function ใช้ service key และการอ่านใช้ public object URL
 - ต้องตั้งค่า Supabase Auth Site URL และ Redirect URLs ให้ตรงกับ URL จริงของ GitHub Pages
 - ต้องตรวจบัญชี Admin ใน Auth และ `admin_profiles` ว่าผูก user ID และเปิดใช้งานถูกต้อง
-- ยังต้องยืนยันบนระบบจริงว่า branch หลักใช้โฟลเดอร์ `/docs`, Edge Function ถูก deploy และทดสอบกับฐานข้อมูลจริงสำเร็จ
+- Edge Function และ migration ผ่านการ deploy/ตรวจสอบบนโปรเจกต์เป้าหมายแล้ว; เหลือรวม branch เข้า `main` และตั้ง GitHub Pages เป็น `/docs`
 
 ## รูปภาพและ Asset
 
