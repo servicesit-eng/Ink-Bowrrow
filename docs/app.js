@@ -249,6 +249,8 @@
     bindClick('enableAllInksBtn', function () { setAllInksActive(true); });
     bindClick('disableAllInksBtn', function () { setAllInksActive(false); });
     bindClick('logoutBtn', logoutAdmin);
+    bindClick('openLegacyBackupBtn', function () { openLegacyGasPage('backup'); });
+    bindClick('openLegacyNotificationBtn', function () { openLegacyGasPage('notification'); });
     bindClick('clearSiteLogoImageBtn', clearSiteLogoImage);
     bindClick('cancelCorrectTxBtn', closeCorrectTxModal);
     bindClick('cancelCancelTxBtn', closeCancelTxModal);
@@ -1596,11 +1598,263 @@
   function escapeHtml(value) { return String(value === null || value === undefined ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
   function escapeAttr(value) { return escapeHtml(value); }
 
+  function openLegacyGasPage(section) {
+    var url = String(supabaseConfig.legacyGasUrl || '').trim();
+    if (!url) { showToast('ยังไม่ได้ตั้งค่าลิงก์ GAS เดิม', 'error'); return; }
+    var target = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!target) showToast('เบราว์เซอร์บล็อกหน้าต่างใหม่ กรุณาอนุญาต Pop-up สำหรับเว็บไซต์นี้', 'error');
+    else showToast(section === 'backup' ? 'เปิดหน้าสำรองข้อมูล GAS แล้ว' : 'เปิดหน้าตั้งค่าแจ้งเตือน GAS แล้ว', 'success');
+  }
+
+  /* ---------------- GAS-style public page ----------------
+   * The live GAS form is the source of truth for the User flow: one new ink,
+   * one optional/required old-ink return, and no printer selection. The
+   * printer-aware functions above remain available for Admin maintenance and
+   * backwards compatibility, but are intentionally not used by this form.
+   */
+  function renderGasSuggestions() {
+    var names = (state.employees || []).map(function (row) { return row.fullName || row.name || ''; }).filter(Boolean);
+    var departments = (state.departments || []).map(function (row) { return row.departmentName || row.name || ''; }).filter(Boolean);
+    var nameList = $('borrowerNameSuggestions');
+    var departmentList = $('departmentSuggestions');
+    if (nameList) nameList.innerHTML = names.map(function (value) { return '<option value="' + escapeAttr(value) + '"></option>'; }).join('');
+    if (departmentList) departmentList.innerHTML = departments.map(function (value) { return '<option value="' + escapeAttr(value) + '"></option>'; }).join('');
+  }
+
+  function setPublicLoadError(message) {
+    var borrow = $('borrowInkId');
+    var returning = $('returnInkId');
+    if (borrow) borrow.innerHTML = '<option value="">โหลดข้อมูลไม่สำเร็จ</option>';
+    if (returning) returning.innerHTML = '<option value="">โหลดข้อมูลไม่สำเร็จ</option>';
+    var stock = $('stockList');
+    if (stock) stock.innerHTML = '<p class="muted">ไม่สามารถโหลดข้อมูลได้ กรุณากด Refresh หน้าเว็บ</p>';
+    text('serverTime', message);
+  }
+
+  function applyPublicData(data) {
+    state.inks = Array.isArray(data.inks) ? data.inks : [];
+    state.employees = Array.isArray(data.employees) ? data.employees : [];
+    state.departments = Array.isArray(data.departments) ? data.departments : [];
+    state.printers = Array.isArray(data.printers) ? data.printers : [];
+    state.printerMappings = Array.isArray(data.printerMappings) ? data.printerMappings : [];
+    state.selectedInkId = String(data.selectedInkId || state.selectedInkId || '');
+    state.logo = data.logo || state.logo || {};
+    renderInkOptions();
+    renderStockList();
+    renderGasSuggestions();
+    restoreRecentUserProfile();
+    renderGasSuggestions();
+    updateSelectedInkInfo();
+    syncReturnPolicy(true);
+    text('serverTime', data.serverTime || '');
+    applyLogoSettings(state.logo);
+  }
+
+  function renderInkOptions() {
+    var borrow = $('borrowInkId');
+    var returning = $('returnInkId');
+    if (!borrow || !returning) return;
+    var active = state.inks.filter(function (ink) { return ink.isActive !== false; });
+    var selected = state.selectedInkId || borrow.value || '';
+    var options = '<option value="">-- เลือกชนิดหมึก --</option>' + active.map(function (ink) {
+      return '<option value="' + escapeAttr(ink.inkId) + '">' + escapeHtml(ink.inkName) + '</option>';
+    }).join('');
+    var oldValue = returning.value;
+    borrow.innerHTML = options;
+    returning.innerHTML = options;
+    if (active.some(function (ink) { return ink.inkId === selected; })) borrow.value = selected;
+    if (active.some(function (ink) { return ink.inkId === oldValue; })) returning.value = oldValue;
+  }
+
+  function renderStockList() {
+    var container = $('stockList');
+    if (!container) return;
+    var inks = state.inks.filter(function (ink) { return ink.isActive !== false; });
+    if (!inks.length) { container.innerHTML = '<p class="muted small">ยังไม่มีชนิดหมึกที่เปิดใช้งาน</p>'; return; }
+    container.innerHTML = inks.map(function (ink) {
+      var stock = numberValue(ink.stockQty);
+      var minimum = numberValue(ink.minQty);
+      var empty = stock <= 0;
+      var low = !empty && stock <= minimum;
+      var status = empty ? 'หมด' : (low ? 'ใกล้หมด' : 'พร้อมใช้');
+      var statusClass = empty ? 'empty' : (low ? 'low' : 'ready');
+      var imageUrl = ink.imageUrl || ink.printerImageUrl || '';
+      var photo = imageUrl
+        ? '<img src="' + escapeAttr(imageUrl) + '" alt="รูปหมึก ' + escapeAttr(ink.inkName) + '" loading="lazy">'
+        : '<span class="stock-product-photo-empty">ยังไม่มีรูปเครื่องพิมพ์</span>';
+      return '<article class="stock-card gas-stock-card ' + statusClass + '" data-stock-ink-id="' + escapeAttr(ink.inkId) + '">' +
+        '<div class="stock-card-head"><div class="stock-card-name"><span class="stock-card-kicker">ชนิดหมึก</span><strong>' + escapeHtml(ink.inkName || '-') + '</strong></div><span class="stock-status-pill ' + statusClass + '">' + status + '</span></div>' +
+        '<div class="stock-card-main"><div class="stock-product-photo">' + photo + '</div><div class="stock-quantity"><span>คงเหลือ</span><strong>' + stock + '<small>' + escapeHtml(ink.unit || 'ชิ้น') + '</small></strong><span class="stock-minimum">ขั้นต่ำ ' + minimum + ' ' + escapeHtml(ink.unit || 'ชิ้น') + '</span></div></div>' +
+        '</article>';
+    }).join('');
+  }
+
+  function updateSelectedInkInfo() {
+    var borrow = $('borrowInkId');
+    var box = $('selectedInkInfo');
+    var ink = borrow ? findInk(borrow.value) : null;
+    state.selectedInkId = ink ? ink.inkId : '';
+    if (!box) return;
+    if (!ink) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    var photo = ink.imageUrl ? '<img src="' + escapeAttr(ink.imageUrl) + '" alt="">' : '<span>ไม่มีรูป</span>';
+    box.innerHTML = '<span class="selected-ink-visual">' + photo + '</span><span class="selected-ink-copy"><strong>' + escapeHtml(ink.inkName) + '</strong><span>คงเหลือปัจจุบัน ' + numberValue(ink.stockQty) + ' ' + escapeHtml(ink.unit || 'ชิ้น') + '</span></span>';
+    box.classList.remove('hidden');
+  }
+
+  function syncReturnQtyWithBorrowQty() {
+    var borrowQty = $('borrowQty');
+    var returnQty = $('returnQty');
+    var enabled = $('returnEnabled');
+    var ink = findInk($('borrowInkId') ? $('borrowInkId').value : '');
+    if (borrowQty && returnQty && enabled && enabled.checked && ink && ink.returnRequired !== false) {
+      returnQty.value = numberValue(borrowQty.value) || 1;
+    }
+    updateUserTransactionSummary();
+  }
+
+  function syncReturnPolicy(resetOptional) {
+    var borrow = $('borrowInkId');
+    var enabled = $('returnEnabled');
+    var returning = $('returnInkId');
+    var ink = findInk(borrow ? borrow.value : '');
+    if (!enabled) return;
+    var required = Boolean(ink && ink.returnRequired !== false);
+    if (required || resetOptional) enabled.checked = required;
+    if (required && returning && borrow && borrow.value && ink.returnSameType) returning.value = borrow.value;
+    toggleReturnBox();
+  }
+
+  function toggleReturnBox() {
+    var enabled = $('returnEnabled');
+    var box = $('returnBox');
+    var returning = $('returnInkId');
+    var qty = $('returnQty');
+    var borrow = $('borrowInkId');
+    var ink = findInk(borrow ? borrow.value : '');
+    var required = Boolean(ink && ink.returnRequired !== false);
+    var sameType = Boolean(ink && ink.returnSameType);
+    if (enabled) {
+      enabled.disabled = required;
+      if (required) enabled.checked = true;
+    }
+    var active = Boolean(enabled && enabled.checked);
+    if (box) box.classList.toggle('hidden', !active);
+    if (returning) {
+      returning.disabled = !active || sameType;
+      returning.required = active;
+      if (active && sameType && borrow && borrow.value) returning.value = borrow.value;
+    }
+    if (qty) { qty.disabled = !active; qty.required = active; }
+    var hint = $('returnPolicyHint');
+    if (hint) hint.textContent = !ink ? 'เลือกชนิดหมึกเพื่อดูเงื่อนไขการคืน' : required ? (sameType ? 'หมึกชนิดนี้ต้องคืนชนิดเดียวกัน และจำนวนต้องเท่ากับที่รับใหม่' : 'หมึกชนิดนี้ต้องคืน และจำนวนต้องเท่ากับที่รับใหม่') : 'หมึกชนิดนี้ไม่บังคับคืน หากมีหมึกเก่าจึงเลือกคืนได้';
+    updateUserTransactionSummary();
+  }
+
+  function collectUserItems() {
+    var borrowId = $('borrowInkId') ? $('borrowInkId').value : '';
+    if (!borrowId) return [];
+    var enabled = Boolean($('returnEnabled') && $('returnEnabled').checked);
+    return [{
+      inkId: borrowId,
+      borrowQty: $('borrowQty') ? $('borrowQty').value : '',
+      returnInkId: enabled && $('returnInkId') ? $('returnInkId').value : '',
+      returnQty: enabled && $('returnQty') ? $('returnQty').value : 0
+    }];
+  }
+
+  function updateUserTransactionSummary() {
+    var items = collectUserItems();
+    if (!items.length) { text('userTransactionSummary', 'กรุณาเลือกชนิดหมึก'); return; }
+    var item = items[0];
+    var ink = findInk(item.inkId);
+    var message = 'รับ ' + numberValue(item.borrowQty) + ' ' + (ink && ink.unit || 'ชิ้น');
+    if (numberValue(item.returnQty) > 0) message += ' · คืน ' + numberValue(item.returnQty) + ' ' + (findInk(item.returnInkId) ? findInk(item.returnInkId).unit || 'ชิ้น' : 'ชิ้น');
+    text('userTransactionSummary', message);
+  }
+
+  function renderTransactionReview(payload) {
+    var lines = payload.items.map(function (item) {
+      var ink = findInk(item.inkId);
+      var returning = findInk(item.returnInkId);
+      var returnText = numberValue(item.returnQty) ? ' · คืน ' + numberValue(item.returnQty) + ' ' + (returning ? returning.unit || 'ชิ้น' : 'ชิ้น') + ' (' + (returning ? returning.inkName : '') + ')' : ' · ไม่คืนของเก่า';
+      return '<div class="review-line"><span><b>' + escapeHtml(ink ? ink.inkName : item.inkId) + '</b><small>รับ ' + numberValue(item.borrowQty) + ' ' + escapeHtml(ink ? ink.unit || 'ชิ้น' : 'ชิ้น') + escapeHtml(returnText) + '</small></span><strong>' + numberValue(item.borrowQty) + '</strong></div>';
+    }).join('');
+    var total = payload.items.reduce(function (sum, item) { return sum + numberValue(item.borrowQty); }, 0);
+    $('transactionReviewContent').innerHTML = '<div class="review-person"><b>ผู้ทำรายการ</b><span>' + escapeHtml(payload.borrowerName) + ' · ' + escapeHtml(payload.department) + '</span></div>' + lines + '<div class="review-total">รวมรับ ' + total + ' ชิ้น</div>' + (payload.note ? '<p class="review-note">หมายเหตุ: ' + escapeHtml(payload.note) + '</p>' : '');
+  }
+
+  function submitTransaction(event) {
+    event.preventDefault();
+    var borrowerField = $('borrowerName');
+    var departmentField = $('department');
+    validateLettersOnlyField({ target: borrowerField });
+    validateLettersOnlyField({ target: departmentField });
+    if (!borrowerField.checkValidity() || !departmentField.checkValidity()) { showToast('กรุณากรอกชื่อและหน่วยงานเป็นตัวอักษรไทยหรืออังกฤษเท่านั้น', 'error'); return; }
+    var items = collectUserItems();
+    if (!items.length) { showToast('กรุณาเลือกชนิดหมึกที่รับใหม่', 'error'); return; }
+    var item = items[0];
+    var ink = findInk(item.inkId);
+    var borrowQty = Number(item.borrowQty);
+    var returnQty = Number(item.returnQty || 0);
+    var returnInk = findInk(item.returnInkId);
+    if (!ink || !Number.isInteger(borrowQty) || borrowQty < 1 || borrowQty > numberValue(ink.stockQty)) { showToast('จำนวนรับใหม่ต้องไม่เกินคงเหลือ ' + numberValue(ink && ink.stockQty) + ' ' + (ink && ink.unit || 'ชิ้น'), 'error'); return; }
+    if (ink.returnRequired !== false && (!item.returnInkId || returnQty !== borrowQty)) { showToast('หมึกชนิดนี้ต้องคืนชนิดเดียวกันหรือจำนวนเท่ากับที่รับใหม่', 'error'); return; }
+    if ($('returnEnabled') && $('returnEnabled').checked && (!returnInk || !Number.isInteger(returnQty) || returnQty < 1)) { showToast('กรุณาเลือกชนิดหมึกเก่าและจำนวนที่คืน', 'error'); return; }
+    if (ink.returnSameType && item.returnInkId !== item.inkId) { showToast('หมึกชนิดนี้ต้องคืนชนิดเดียวกับที่รับใหม่', 'error'); return; }
+    state.pendingTransactionPayload = { printerId: '', borrowerName: borrowerField.value.trim(), department: departmentField.value.trim(), items: items, note: $('note') ? $('note').value.trim() : '' };
+    renderTransactionReview(state.pendingTransactionPayload);
+    addClass('transactionReviewModal', 'show', true);
+  }
+
+  function resetGasTransactionForm() {
+    if ($('borrowInkId')) $('borrowInkId').value = '';
+    if ($('returnInkId')) $('returnInkId').value = '';
+    if ($('borrowQty')) $('borrowQty').value = '1';
+    if ($('returnQty')) $('returnQty').value = '1';
+    if ($('returnEnabled')) $('returnEnabled').checked = false;
+    if ($('note')) $('note').value = '';
+    state.selectedInkId = '';
+    renderInkOptions();
+    updateSelectedInkInfo();
+    toggleReturnBox();
+  }
+
+  function confirmTransactionSubmit() {
+    if (!state.pendingTransactionPayload) return;
+    var button = $('confirmTransactionBtn');
+    if (button) button.disabled = true;
+    setLoading(true);
+    callServer('submitPrinterTransaction', [state.pendingTransactionPayload]).then(function (result) {
+      var summary = (result.items || []).map(function (item) { return item.inkName + ' ' + item.borrowQty + (item.returnQty ? ' / คืน ' + item.returnQty : ''); }).join(', ');
+      showToast('บันทึกรายการ ' + result.txId + ' สำเร็จ · ' + summary, 'success');
+      closeTransactionReview();
+      rememberRecentUserProfile();
+      resetGasTransactionForm();
+      return loadPublicData();
+    }).then(function () { return state.adminVerified && state.page === 'admin' ? loadAdminData({ silent: true }) : null; })
+      .catch(function (error) { showToast(normalizeError(error).message, 'error'); })
+      .then(function () { if (button) button.disabled = false; setLoading(false); });
+  }
+
+  function wireGasUserFields() {
+    var borrow = $('borrowInkId');
+    var returnToggle = $('returnEnabled');
+    var returnInk = $('returnInkId');
+    var borrowQty = $('borrowQty');
+    var returnQty = $('returnQty');
+    if (borrow && !borrow.dataset.gasBound) { borrow.dataset.gasBound = '1'; borrow.addEventListener('change', function () { updateSelectedInkInfo(); syncReturnPolicy(true); }); }
+    if (returnToggle && !returnToggle.dataset.gasBound) { returnToggle.dataset.gasBound = '1'; returnToggle.addEventListener('change', toggleReturnBox); }
+    if (returnInk && !returnInk.dataset.gasBound) { returnInk.dataset.gasBound = '1'; returnInk.addEventListener('change', updateUserTransactionSummary); }
+    if (borrowQty && !borrowQty.dataset.gasBound) { borrowQty.dataset.gasBound = '1'; borrowQty.addEventListener('input', syncReturnQtyWithBorrowQty); }
+    if (returnQty && !returnQty.dataset.gasBound) { returnQty.dataset.gasBound = '1'; returnQty.addEventListener('input', updateUserTransactionSummary); }
+    toggleReturnBox();
+  }
+
   function init() {
     // Keep the public page usable even if an optional Admin-only widget fails
     // during startup. The user-facing data load must always be attempted.
     try { bindNavigation(); } catch (error) { console.error('Navigation init failed', error); }
-    try { bindForms(); } catch (error) { console.error('Form init failed', error); }
+    try { bindForms(); wireGasUserFields(); } catch (error) { console.error('Form init failed', error); }
     try { switchPage(initialPage); } catch (error) { console.error('Page init failed', error); }
     try { switchAdminTab('overview'); } catch (error) { console.error('Admin tab init failed', error); }
     try { hydratePublicSnapshot(); } catch (error) { console.error('Snapshot init failed', error); }
@@ -1616,4 +1870,3 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 }());
-

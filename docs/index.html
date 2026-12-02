@@ -33,49 +33,54 @@
     <!-- 2. USER FORM PAGE                          -->
     <!-- ========================================== -->
     <section id="formPage">
-      <div class="grid user-workspace">
-        <div class="card user-form-card">
+      <div class="grid user-workspace gas-user-workspace">
+        <div class="card user-form-card gas-user-form-card">
           <div class="section-heading">
-            <div><p class="section-kicker">ทำรายการประจำวัน</p><h2>ยืม–คืนหมึก</h2><p class="muted small">เลือกเครื่องพิมพ์ก่อน ระบบจะแสดงเฉพาะหมึกที่ใช้กับเครื่องนั้น</p></div>
+            <div><p class="section-kicker">ทำรายการประจำวัน</p><h2>แบบฟอร์มรับ–คืนหมึก</h2><p class="muted small">กรอกข้อมูลผู้ทำรายการเพื่อบันทึกรับหมึกใหม่และคืนหมึกเก่าในรายการเดียว</p></div>
             <span class="section-badge">พร้อมใช้งาน</span>
           </div>
           <form id="transactionForm">
-            <section class="user-step">
-              <div class="step-heading"><span class="step-num">1</span><div><b>เลือกเครื่องพิมพ์</b><small>ค้นหาจากชื่อ รุ่น หรือสถานที่</small></div></div>
-              <label class="sr-only" for="printerSearch">ค้นหาเครื่องพิมพ์</label>
-              <input id="printerSearch" type="search" placeholder="ค้นหาเครื่องพิมพ์…" autocomplete="off" />
-              <div id="userPrinterList" class="user-printer-list" aria-live="polite"><p class="muted small">กำลังโหลดเครื่องพิมพ์…</p></div>
-              <input id="selectedPrinterId" type="hidden" />
+            <div class="gas-identity-grid">
+              <div><label for="borrowerName">ชื่อผู้ทำรายการ</label><input id="borrowerName" name="borrowerName" list="borrowerNameSuggestions" placeholder="พิมพ์เพื่อค้นหารายชื่อ" autocomplete="name" data-letters-only="true" required /><datalist id="borrowerNameSuggestions"></datalist></div>
+              <div><label for="department">หน่วยงาน / ห้อง / แผนก</label><input id="department" name="department" list="departmentSuggestions" placeholder="พิมพ์เพื่อค้นหาแผนก" autocomplete="organization" data-letters-only="true" required /><datalist id="departmentSuggestions"></datalist></div>
+            </div>
+
+            <section class="user-step gas-step">
+              <div class="step-heading"><span class="step-num">1</span><div><b>รับหมึกใหม่</b><small>เลือกชนิดหมึกและจำนวนที่รับ</small></div></div>
+              <label for="borrowInkId">ชนิดหมึกที่รับใหม่</label>
+              <select id="borrowInkId" required><option value="">-- เลือกชนิดหมึก --</option></select>
+              <div id="selectedInkInfo" class="selected-ink-info hidden" aria-live="polite"></div>
+              <label for="borrowQty">จำนวนที่รับใหม่</label>
+              <input id="borrowQty" type="number" min="1" step="1" value="1" required />
             </section>
-            <section class="user-step">
-              <div class="step-heading"><span class="step-num">2</span><div><b>เลือกหมึกและจำนวน</b><small>ใส่จำนวนยืม และปรับจำนวนคืนได้เป็นรายชนิด</small></div></div>
-              <label class="sr-only" for="inkSearch">ค้นหาชนิดหมึก</label><input id="inkSearch" type="search" placeholder="ค้นหาชนิดหมึกในเครื่องนี้…" />
-              <div class="user-ink-shortcuts"><button id="selectAllUserInksBtn" type="button" class="btn-ghost">เลือกครบทุกสี</button><button id="clearUserInksBtn" type="button" class="btn-ghost">ล้างที่เลือก</button><div id="userCustomShortcuts" class="user-custom-shortcuts hidden" aria-label="ปุ่มลัดเลือกหมึก"></div></div>
-              <div id="userInkOptions" class="user-ink-options"><p class="muted small">เลือกเครื่องพิมพ์ก่อน</p></div>
-              <h4 class="user-step-subheading">3 · ระบุจำนวนของเก่าที่คืน</h4>
-              <p class="inline-help warning-help">ติ๊ก “คืนเก่า” ในแต่ละชนิด ระบบตั้งจำนวนคืนให้เท่ากับจำนวนยืม และแก้ไขได้ หมึกเก่าที่คืนไม่เพิ่มกลับเข้าสต๊อก</p>
-            </section>
-            <section class="user-step user-borrower-step">
-              <div class="step-heading"><span class="step-num">4</span><div><b>ข้อมูลผู้ทำรายการ</b><small>พิมพ์ชื่อและหน่วยงานเป็นตัวอักษรเท่านั้น</small></div></div>
-              <div class="user-identity-grid">
-                <div><label for="borrowerName">ชื่อผู้ทำรายการ</label><input id="borrowerName" name="borrowerName" list="borrowerNameSuggestions" placeholder="เช่น นายสมชาย ใจดี" autocomplete="name" data-letters-only="true" required /><datalist id="borrowerNameSuggestions"></datalist></div>
-                <div><label for="department">หน่วยงาน / ห้อง / แผนก</label><input id="department" name="department" list="departmentSuggestions" placeholder="เช่น งานธุรการ" autocomplete="organization" data-letters-only="true" required /><datalist id="departmentSuggestions"></datalist></div>
+
+            <section class="user-step gas-step gas-return-step">
+              <div class="step-heading"><span class="step-num">2</span><div><b>คืนหมึกเก่า</b><small>เลือกเมื่อมีหมึกเก่าที่ต้องการคืนพร้อมกัน</small></div></div>
+              <label class="checkbox-line gas-return-toggle"><input id="returnEnabled" type="checkbox" /> มีการคืนหมึกเก่าพร้อมกัน</label>
+              <p id="returnPolicyHint" class="inline-help">เลือกชนิดหมึกเพื่อดูเงื่อนไขการคืน</p>
+              <div id="returnBox" class="return-box hidden">
+                <label for="returnInkId">ชนิดหมึกที่คืน</label>
+                <select id="returnInkId"><option value="">-- เลือกชนิดหมึก --</option></select>
+                <label for="returnQty">จำนวนที่คืน</label>
+                <input id="returnQty" type="number" min="1" step="1" value="1" />
               </div>
+              <p class="inline-help warning-help">หมึกที่คืนจะถูกบันทึกเป็นประวัติใน ReturnedInks แต่ไม่เพิ่มกลับเข้า Stock หมึกใหม่</p>
             </section>
-            <label for="note">หมายเหตุ (ถ้ามี)</label>
-            <textarea id="note" name="note" rows="2" placeholder="รายละเอียดเพิ่มเติม"></textarea>
-            <div class="form-actions user-submit-bar">
-              <div><strong id="userTransactionSummary">ยังไม่ได้เลือกหมึก</strong><span id="serverTime" class="small muted"></span></div>
-              <button id="submitTransactionBtn" class="btn-primary" type="submit">บันทึกรายการ</button>
+
+            <label for="note">หมายเหตุ</label>
+            <textarea id="note" name="note" rows="2" placeholder="ระบุเพิ่มเติมถ้ามี"></textarea>
+            <div class="form-actions user-submit-bar gas-submit-bar">
+              <div><strong id="userTransactionSummary">กรุณาเลือกชนิดหมึก</strong><span id="serverTime" class="small muted"></span></div>
+              <button id="submitTransactionBtn" class="btn-primary" type="submit">บันทึกรับ–คืนหมึก</button>
             </div>
           </form>
         </div>
-        <div class="card stock-panel">
+        <div class="card stock-panel gas-stock-panel">
           <div class="section-heading">
-            <div><p class="section-kicker">สถานะคงคลัง</p><h2>สต๊อกหมึกปัจจุบัน</h2><p class="stock-panel-caption">เลือกเครื่องทางซ้าย · ตรวจจำนวนคงเหลือและเครื่องที่ใช้ร่วมกันได้</p></div>
+            <div><p class="section-kicker">สถานะคงคลัง</p><h2>สต๊อกหมึกปัจจุบัน</h2><p class="stock-panel-caption">ตรวจสอบจำนวนคงเหลือและสถานะหมึกก่อนทำรายการ</p></div>
             <span class="section-badge section-badge-neutral">อัปเดตล่าสุด</span>
           </div>
-          <div id="stockList" class="stock-list">
+          <div id="stockList" class="stock-list gas-stock-list">
             <p class="muted">กำลังโหลดข้อมูล...</p>
           </div>
         </div>
@@ -318,8 +323,9 @@
               <div class="card">
                 <div class="card-title-row">
                   <h3>สำรองข้อมูล (Backup)</h3>
+                  <button id="openLegacyBackupBtn" type="button" class="btn-primary">เปิดงานสำรองใน GAS</button>
                 </div>
-                <p class="muted small">การสำรองข้อมูลจะตั้งจาก Supabase Database backups หรือระบบสำรองภายนอกหลังย้ายระบบเสร็จ ปุ่มสำรอง Google Drive ของ Apps Script เดิมไม่ทำงานใน GitHub Pages</p>
+                <p class="muted small">งานสำรอง Google Sheets ไป Google Drive ยังทำงานใน Apps Script เดิม กดปุ่มเพื่อเปิดหน้า GAS สำหรับสั่งสำรองหรือจัดการ Trigger</p>
               </div>
               
               <div class="card">
@@ -351,7 +357,8 @@
 
               <div class="card">
                 <div class="card-title-row">
-                  <div><h3>รายชื่อผู้รับอีเมลแจ้งเตือน</h3><p class="small muted">บันทึกรายชื่อผู้รับไว้ก่อน การส่งอีเมลอัตโนมัติต้องตั้งค่า Edge Function และผู้ให้บริการอีเมลเพิ่มเติม</p></div>
+                  <div><h3>อีเมลแจ้งเตือนระบบ</h3><p class="small muted">รายชื่อผู้รับถูกเก็บใน Supabase ส่วน Trigger ส่งอีเมลรายวันยังทำงานผ่าน GAS เดิม</p></div>
+                  <button id="openLegacyNotificationBtn" type="button" class="btn-ghost">เปิดการตั้งค่า GAS</button>
                 </div>
                 <form id="notificationEmailForm" class="inline-form">
                   <label for="notificationEmail">เพิ่มอีเมลผู้รับ</label>
@@ -471,4 +478,3 @@
   <script src="./app.js?v=2026120205"></script>
 </body>
 </html>
-
