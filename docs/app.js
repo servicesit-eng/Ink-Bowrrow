@@ -1599,13 +1599,15 @@
   function escapeAttr(value) { return escapeHtml(value); }
 
   function init() {
-    bindNavigation();
-    bindForms();
-    switchPage(initialPage);
-    switchAdminTab('overview');
-    hydratePublicSnapshot();
-    restoreAdminSession();
-    loadPublicData().catch(function () {});
+    // Keep the public page usable even if an optional Admin-only widget fails
+    // during startup. The user-facing data load must always be attempted.
+    try { bindNavigation(); } catch (error) { console.error('Navigation init failed', error); }
+    try { bindForms(); } catch (error) { console.error('Form init failed', error); }
+    try { switchPage(initialPage); } catch (error) { console.error('Page init failed', error); }
+    try { switchAdminTab('overview'); } catch (error) { console.error('Admin tab init failed', error); }
+    try { hydratePublicSnapshot(); } catch (error) { console.error('Snapshot init failed', error); }
+    try { restoreAdminSession(); } catch (error) { console.error('Admin session init failed', error); }
+    try { loadPublicData().catch(function () {}); } catch (error) { setPublicLoadError(normalizeError(error).message); }
   }
 
   window.switchPage = switchPage;
