@@ -808,3 +808,76 @@
     .stock-printer-image { height:96px; }
     .stock-printer-metric > strong { font-size:29px; }
   }
+
+  /* GAS reference UI: direct User flow without printer selection. */
+  :root { --bg:#f5f8fc; --primary:#2563eb; --primary-dark:#1d4ed8; --primary-tint:#eff6ff; --border:#d7e1ee; --border-strong:#c6d4e5; --text:#10233f; --muted:#5f7088; }
+  .gas-user-workspace { grid-template-columns:minmax(360px,.86fr) minmax(520px,1.14fr); gap:14px; }
+  .gas-user-form-card,.gas-stock-panel { border-radius:15px; background:#fff; }
+  .gas-user-form-card::before { background:linear-gradient(90deg,#1e3a5f,#2563eb); }
+  .gas-stock-panel::before { background:linear-gradient(90deg,#475569,#94a3b8); }
+  .gas-user-form-card { padding:17px; }
+  .gas-stock-panel { padding:17px 14px 14px; }
+  .gas-user-form-card h2,.gas-stock-panel h2 { font-size:18px; color:#10233f; }
+  .gas-user-form-card .section-heading { margin-bottom:8px; }
+  .gas-user-form-card .section-heading .muted { margin:4px 0 0; line-height:1.45; }
+  .gas-identity-grid { display:grid; grid-template-columns:1fr; gap:0; }
+  .gas-identity-grid label { margin-top:9px; }
+  .gas-identity-grid input,.gas-step select,.gas-step input,.gas-user-form-card textarea { min-height:35px; padding:8px 10px; border-radius:8px; }
+  .gas-step { margin:8px 0 0; padding:9px 10px 10px; border:1px solid #d2deed; border-radius:10px; background:#f7faff; }
+  .gas-step .step-heading { margin-bottom:7px; }
+  .gas-step .step-heading .step-num { width:23px; height:23px; border-radius:7px; background:#1e3a5f; }
+  .gas-step label { margin-top:8px; font-size:12px; }
+  .gas-step .inline-help { margin:6px 0 0; font-size:11px; line-height:1.45; }
+  .gas-return-toggle { display:flex; align-items:center; gap:7px; margin:2px 0 0 !important; font-size:12px !important; }
+  .gas-return-toggle input { width:16px; min-height:16px; }
+  .return-box { margin-top:8px; padding-top:7px; border-top:1px solid #dbe5f1; }
+  .selected-ink-info { display:flex; align-items:center; gap:9px; margin-top:8px; padding:7px 9px; border:1px solid #dbe5f1; border-radius:8px; background:#fff; }
+  .selected-ink-visual { display:grid; place-items:center; width:42px; height:36px; overflow:hidden; border:1px solid var(--border); border-radius:6px; color:var(--muted); font-size:9px; }
+  .selected-ink-visual img { width:100%; height:100%; object-fit:contain; }
+  .selected-ink-copy { display:grid; gap:2px; min-width:0; font-size:11px; }
+  .selected-ink-copy strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .selected-ink-copy span { color:var(--muted); }
+  .gas-user-form-card textarea { min-height:54px; }
+  .gas-submit-bar { align-items:center; justify-content:space-between; margin-top:10px; padding-top:9px; }
+  .gas-submit-bar > div { display:grid; gap:2px; min-width:0; }
+  .gas-submit-bar strong { font-size:12px; }
+  .gas-submit-bar button { min-height:40px; padding:9px 14px; background:#1e3a5f; }
+  .gas-submit-bar button:hover { background:#17304f; }
+  .gas-stock-panel .section-heading { padding:0 2px 8px; }
+  .gas-stock-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; max-height:690px; overflow-y:auto; padding:1px 2px 4px; scrollbar-width:thin; }
+  .gas-stock-card { min-height:184px; padding:10px; border:1px solid #d3e1ef; border-radius:10px; background:#fff; box-shadow:none; }
+  .gas-stock-card.low { border-color:#f0bf58; background:#fffaf0; }
+  .gas-stock-card.empty { border-color:#f2a7a7; background:#fff9f9; }
+  .gas-stock-card:hover { transform:none; box-shadow:0 4px 12px rgba(30,58,95,.08); }
+  .gas-stock-card .stock-card-head { min-height:34px; display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+  .gas-stock-card .stock-card-name { display:grid; min-width:0; gap:1px; }
+  .gas-stock-card .stock-card-kicker { color:#53657e; font-size:9px; }
+  .gas-stock-card .stock-card-name strong { margin:0; overflow:hidden; font-size:13px; line-height:1.25; text-overflow:ellipsis; white-space:nowrap; }
+  .stock-status-pill { padding:3px 7px; border:1px solid #b9e2c6; border-radius:999px; color:#1e7a43; background:#effaf2; font-size:9px; font-weight:800; white-space:nowrap; }
+  .stock-status-pill.low { border-color:#f3c46a; color:#986100; background:#fff5da; }
+  .stock-status-pill.empty { border-color:#f2aaaa; color:#c43636; background:#fff0f0; }
+  .gas-stock-card .stock-card-main { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(70px,.75fr); align-items:center; gap:10px; margin-top:7px; }
+  .gas-stock-card .stock-product-photo { display:grid; place-items:center; width:100%; height:112px; overflow:hidden; border:1px solid #d7e2ed; border-radius:8px; background:#fff; }
+  .gas-stock-card .stock-product-photo img { width:100%; height:100%; object-fit:contain; padding:4px; }
+  .stock-product-photo-empty { color:#718198; font-size:10px; text-align:center; }
+  .gas-stock-card .stock-quantity { display:grid; gap:2px; align-content:center; }
+  .gas-stock-card .stock-quantity > span:first-child { color:#53657e; font-size:10px; }
+  .gas-stock-card .stock-quantity strong { display:flex; align-items:baseline; gap:3px; margin:0; color:#0b8b82; font-size:28px; line-height:1; }
+  .gas-stock-card.low .stock-quantity strong,.gas-stock-card.empty .stock-quantity strong { color:#a05a00; }
+  .gas-stock-card .stock-quantity strong small { color:#10233f; font-size:10px; font-weight:700; }
+  .gas-stock-card .stock-minimum { color:#53657e; font-size:9px; line-height:1.35; }
+  .admin-shell { grid-template-columns:220px minmax(0,1fr); gap:18px; }
+  .admin-sidebar { top:88px; padding:8px; border-color:#d7e1ee; }
+  .admin-tab-btn { min-height:42px; color:#50627b; }
+  .admin-tab-btn.active { color:#1d4ed8; background:#eff6ff; box-shadow:inset 3px 0 0 #2563eb; }
+  .admin-panel-header h2 { color:#10233f; }
+  .admin-tab-panel > .card { border-radius:14px; border-color:#d7e1ee; }
+  .stat-grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .stat { color:#1d4ed8; background:#eff6ff; }
+  .admin-tab-panel .btn-primary { background:#2563eb; border-color:#2563eb; }
+  .admin-tab-panel .btn-primary:hover { background:#1d4ed8; border-color:#1d4ed8; }
+  .nav button.active { color:#fff; background:#2563eb; border-color:#2563eb; }
+  .nav button.active:hover { color:#fff; background:#1d4ed8; }
+  @media (max-width: 980px) { .gas-user-workspace { grid-template-columns:minmax(320px,.9fr) minmax(0,1.1fr); } .stat-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (max-width: 760px) { .gas-user-workspace { grid-template-columns:1fr; } .gas-stock-list { max-height:none; } .admin-shell { grid-template-columns:1fr; } .admin-sidebar { display:none; } .mobile-admin-menu-label,.mobile-admin-menu { display:block; } .mobile-admin-menu-label { margin:0 0 -8px; } .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 520px) { .gas-user-form-card,.gas-stock-panel { padding:13px; } .gas-stock-list { grid-template-columns:1fr; } .gas-submit-bar { align-items:stretch; flex-direction:column; } .gas-submit-bar button { width:100%; } }

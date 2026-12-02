@@ -38,6 +38,7 @@
 | `supabase/migrations/202612020001_submit_printer_transaction.sql` | RPC สำหรับบันทึกรายการยืม-คืนและปรับ stock |
 | `supabase/migrations/202612020002_admin_transaction_actions.sql` | RPC สำหรับการแก้ไข/ยกเลิกรายการโดย Admin |
 | `supabase/migrations/202612020003_ink_images_mapping_security.sql` | mapping เครื่องพิมพ์-หมึก, Storage bucket และการปิดสิทธิ์ฟังก์ชัน legacy |
+| `supabase/migrations/20261202090000_gas_style_public_transaction.sql` | รองรับรายการ User แบบ GAS เดิม โดยไม่บังคับเลือกเครื่องพิมพ์ และตรวจเงื่อนไขรับ-คืนหมึก |
 | `supabase/reference/initial-schema.sql` | ตัวอย่าง schema อ้างอิง ไม่ควรรันซ้ำบนฐานที่มีตารางอยู่แล้ว |
 | `supabase/config.toml` | การตั้งค่า Edge Function |
 | `README.md` | วิธีตั้งค่าและเผยแพร่ฉบับเต็ม |
@@ -45,7 +46,8 @@
 
 ## ความสามารถที่มีในชุดไฟล์
 
-- User ดูรายการหมึก เครื่องพิมพ์ และจำนวนคงเหลือ
+- User ดูหมึก active และจำนวนคงเหลือเป็นการ์ดแบบ GAS เดิม พร้อมรูปและสถานะ stock
+- User กรอกชื่อ/หน่วยงานโดยไม่ Login, เลือกรับหมึกใหม่และคืนหมึกเก่าได้ในฟอร์มเดียว โดยไม่ต้องเลือกเครื่องพิมพ์
 - บันทึกการยืม/คืน โดยใช้ SQL RPC เพื่อรวมการตรวจสอบและปรับ stock เป็นชุดเดียว
 - Admin เข้าระบบผ่าน Supabase Auth และตรวจ role/สถานะจาก `admin_profiles`
 - จัดการชนิดหมึก เครื่องพิมพ์ การจับคู่หมึก รูปภาพ Logo และข้อมูลประกอบ
@@ -54,12 +56,13 @@
 ## สถานะการ Deploy ที่ตรวจแล้ว
 
 - `docs/config.js` ใช้ URL และ Publishable key ของโปรเจกต์เป้าหมายแล้ว; ไม่มี Secret/service-role key ใน browser
-- migrations ที่อยู่บน Supabase Primary: `submit_printer_transaction`, `admin_transaction_actions`, `ink_images_mapping_security`
+- migrations ที่อยู่บน Supabase Primary: `submit_printer_transaction`, `admin_transaction_actions`, `ink_images_mapping_security`, `gas_style_public_transaction`
 - Edge Function `ink-api` สถานะ `ACTIVE`, ตรวจ JWT ภายใน function เพื่อรองรับ User แบบไม่ Login และ Admin แบบ Supabase Auth
 - มี Storage bucket `ink-images` แบบ Public แล้ว
 - `printer_inks` มีเฉพาะ mapping ที่ยืนยันได้จากข้อมูลเดิม: HP Laserjet P1102 → CE285A
-- GitHub PR ถูก merge เข้า `main` และ GitHub Pages build ผ่านล่าสุด
-- ตรวจหน้าเว็บจริงแล้ว: แสดงเครื่องพิมพ์, CE285A, stock และเวลา Server จาก Supabase
+- Edge Function รุ่นล่าสุดรองรับ transaction payload แบบไม่ระบุ `printerId` สำหรับหน้า User และใช้ fallback Logo จาก GAS เดิม
+- GitHub Pages เดิมตั้งเป็น `main` + `/docs`; ชุดส่งมอบนี้เตรียมอัปโหลด UI/UX รุ่นล่าสุดเข้า `main`
+- ตรวจหน้าเว็บ User ในเครื่องแล้ว: ฟอร์มรับ-คืนด้านซ้าย, stock card grid ด้านขวา, รูป และกติกาคืนหมึกสอดคล้องกับ GAS
 
 ## การตรวจความปลอดภัยที่ยังเหลือ
 
@@ -77,6 +80,5 @@
 - ห้ามใส่ Supabase Secret key หรือ `service_role` key ลงใน `docs/config.js` หรือไฟล์ที่เผยแพร่บน GitHub Pages
 - ใช้ได้เฉพาะ Publishable key ฝั่ง browser ส่วนการทำงานที่มีสิทธิ์สูงต้องอยู่ฝั่ง Edge Function
 - ก่อนใช้กับข้อมูลจริง ควรตรวจ schema ปัจจุบัน สำรองข้อมูล และทดสอบกรณีสิทธิ์/จำนวนคงเหลือ/การคืนหมึก
-- การตรวจ syntax ในเครื่องไม่ใช่หลักฐาน Production; หลักฐาน live ของงานนี้คือ Supabase API/Database, GitHub Actions Pages build และหน้าเว็บที่เปิดใช้งานจริงตามรายการด้านบน
-
+- การตรวจ syntax ในเครื่องไม่ใช่หลักฐาน Production; หลักฐาน live ที่ยืนยันแล้วคือ Supabase API/Database และ Edge Function ส่วนการตรวจ GitHub Pages รุ่น UI นี้ต้องรอหลัง commit/deploy รอบสุดท้าย
 

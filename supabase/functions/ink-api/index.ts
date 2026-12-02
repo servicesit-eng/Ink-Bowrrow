@@ -100,7 +100,7 @@ async function requireAdmin(request: Request) {
 async function getLogo() {
   const rows = await getRows('settings', 'select=key,value&key=in.(logoText,logoImageUrl,logoImageFileId,logoImageFileName)');
   const values = Object.fromEntries(rows.map((row: any) => [row.key, row.value]));
-  return { logoText: values.logoText || 'INK', imageUrl: values.logoImageUrl || '', imageFileId: values.logoImageFileId || '', imageFileName: values.logoImageFileName || '' };
+  return { logoText: values.logoText || 'INK', imageUrl: values.logoImageUrl || 'https://img2.pic.in.th/Dontum-Logo.png', imageFileId: values.logoImageFileId || '', imageFileName: values.logoImageFileName || '' };
 }
 
 async function publicData(selectedInkId: string) {
