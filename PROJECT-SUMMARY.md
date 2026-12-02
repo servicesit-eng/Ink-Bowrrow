@@ -56,7 +56,7 @@
 ## สถานะการ Deploy ที่ตรวจแล้ว
 
 - `docs/config.js` ใช้ URL และ Publishable key ของโปรเจกต์เป้าหมายแล้ว; ไม่มี Secret/service-role key ใน browser
-- migrations ที่อยู่บน Supabase Primary: `submit_printer_transaction`, `admin_transaction_actions`, `ink_images_mapping_security`, `gas_style_public_transaction`
+- migrations ที่อยู่บน Supabase Primary: `20261202073900`, `20261202073908`, `20261202074107` และ `20261202082750` (`gas_style_public_transaction`); source migration ล่าสุดอยู่ใน `supabase/migrations/20261202090000_gas_style_public_transaction.sql`
 - Edge Function `ink-api` สถานะ `ACTIVE`, ตรวจ JWT ภายใน function เพื่อรองรับ User แบบไม่ Login และ Admin แบบ Supabase Auth
 - มี Storage bucket `ink-images` แบบ Public แล้ว
 - `printer_inks` มีเฉพาะ mapping ที่ยืนยันได้จากข้อมูลเดิม: HP Laserjet P1102 → CE285A
