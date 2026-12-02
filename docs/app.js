@@ -20,10 +20,16 @@
   var loadingDepth = 0;
   var toastTimer = null;
   var supabaseConfig = window.INK_SUPABASE_CONFIG || {};
-  var supabaseClient = window.supabase && typeof window.supabase.createClient === 'function' &&
-    supabaseConfig.url && supabaseConfig.publishableKey
-      ? window.supabase.createClient(supabaseConfig.url, supabaseConfig.publishableKey)
-      : null;
+  var supabaseClient = null;
+  try {
+    if (window.supabase && typeof window.supabase.createClient === 'function' &&
+        supabaseConfig.url && supabaseConfig.publishableKey) {
+      supabaseClient = window.supabase.createClient(supabaseConfig.url, supabaseConfig.publishableKey);
+    }
+  } catch (error) {
+    // Public user actions use fetch directly; only Admin Auth needs this client.
+    supabaseClient = null;
+  }
 
   var state = {
     page: initialPage,
