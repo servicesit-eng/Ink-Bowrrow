@@ -21,7 +21,8 @@
 
 - Supabase Project: https://tpofcwtigzalxppdalzk.supabase.co
 - GitHub repository: https://github.com/servicesit-eng/Ink-Bowrrow
-- Branch สำหรับชุดร่างเดิม: `codex/ink-pages-draft` — พบ branch นี้ใน repository; แพ็กเกจนี้เตรียมรวมขึ้น branch หลักหลังตรวจสอบ
+- GitHub Pages: https://servicesit-eng.github.io/Ink-Bowrrow/
+- สาขาที่ส่งมอบ: `main` โดยตั้ง Source เป็น `/docs`
 - โฟลเดอร์แพ็กเกจล่าสุดในเครื่อง: `outputs/ink-github-pages-delivery-2026-12-02-gas-latest/`
 
 ## ไฟล์ในแพ็กเกจ
@@ -50,14 +51,20 @@
 - จัดการชนิดหมึก เครื่องพิมพ์ การจับคู่หมึก รูปภาพ Logo และข้อมูลประกอบ
 - ดูประวัติและ Audit Log รวมถึงเครื่องมือแก้ไขหรือยกเลิกรายการตามสิทธิ์ Admin
 
-## สถานะการตั้งค่าที่ยังต้องตรวจ
+## สถานะการ Deploy ที่ตรวจแล้ว
 
-- `docs/config.js` ใส่ URL และ Publishable key ของโปรเจกต์เป้าหมายแล้ว; ห้ามแทนด้วย Secret/service-role key
-- ใน README กำหนดให้รัน migrations ตามลำดับ แต่สถานะการ deploy ล่าสุดของ migrations และ Edge Function ยังไม่มีหลักฐานยืนยันในชุดไฟล์นี้
-- มี Storage bucket `ink-images` แล้ว; การอัปโหลดให้ Edge Function ใช้ service key และการอ่านใช้ public object URL
-- ต้องตั้งค่า Supabase Auth Site URL และ Redirect URLs ให้ตรงกับ URL จริงของ GitHub Pages
-- ต้องตรวจบัญชี Admin ใน Auth และ `admin_profiles` ว่าผูก user ID และเปิดใช้งานถูกต้อง
-- Edge Function และ migration ผ่านการ deploy/ตรวจสอบบนโปรเจกต์เป้าหมายแล้ว; เหลือรวม branch เข้า `main` และตั้ง GitHub Pages เป็น `/docs`
+- `docs/config.js` ใช้ URL และ Publishable key ของโปรเจกต์เป้าหมายแล้ว; ไม่มี Secret/service-role key ใน browser
+- migrations ที่อยู่บน Supabase Primary: `submit_printer_transaction`, `admin_transaction_actions`, `ink_images_mapping_security`
+- Edge Function `ink-api` สถานะ `ACTIVE`, ตรวจ JWT ภายใน function เพื่อรองรับ User แบบไม่ Login และ Admin แบบ Supabase Auth
+- มี Storage bucket `ink-images` แบบ Public แล้ว
+- `printer_inks` มีเฉพาะ mapping ที่ยืนยันได้จากข้อมูลเดิม: HP Laserjet P1102 → CE285A
+- GitHub PR ถูก merge เข้า `main` และ GitHub Pages build ผ่านล่าสุด
+- ตรวจหน้าเว็บจริงแล้ว: แสดงเครื่องพิมพ์, CE285A, stock และเวลา Server จาก Supabase
+
+## การตรวจความปลอดภัยที่ยังเหลือ
+
+- Supabase Advisor เหลือคำเตือน `Leaked Password Protection Disabled`; ควรเปิดที่ [Supabase Auth Password Security](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)
+- Happy path ของ Admin Login ต้องให้เจ้าของระบบกรอกข้อมูล Auth จริง จึงไม่ได้ส่งรหัสผ่านผ่านการตรวจนี้
 
 ## รูปภาพและ Asset
 
@@ -70,5 +77,6 @@
 - ห้ามใส่ Supabase Secret key หรือ `service_role` key ลงใน `docs/config.js` หรือไฟล์ที่เผยแพร่บน GitHub Pages
 - ใช้ได้เฉพาะ Publishable key ฝั่ง browser ส่วนการทำงานที่มีสิทธิ์สูงต้องอยู่ฝั่ง Edge Function
 - ก่อนใช้กับข้อมูลจริง ควรตรวจ schema ปัจจุบัน สำรองข้อมูล และทดสอบกรณีสิทธิ์/จำนวนคงเหลือ/การคืนหมึก
-- ไฟล์นี้เป็นชุดเตรียมย้ายระบบ ไม่ใช่หลักฐานว่าระบบได้ Deploy หรือผ่านการทดสอบบน Production แล้ว
+- การตรวจ syntax ในเครื่องไม่ใช่หลักฐาน Production; หลักฐาน live ของงานนี้คือ Supabase API/Database, GitHub Actions Pages build และหน้าเว็บที่เปิดใช้งานจริงตามรายการด้านบน
+
 
