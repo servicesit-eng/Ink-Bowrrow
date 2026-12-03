@@ -19,6 +19,7 @@
   var SERVER_CALL_TIMEOUT_MS = 30000;
   var loadingDepth = 0;
   var toastTimer = null;
+  var transactionSuccessTimer = null;
   var supabaseConfig = window.INK_SUPABASE_CONFIG || {};
   var supabaseClient = null;
   try {
