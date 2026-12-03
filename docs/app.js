@@ -284,7 +284,7 @@
     document.addEventListener('input', handleDelegatedInput);
     document.addEventListener('change', handleDelegatedChange);
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') { closeCorrectTxModal(); closeCancelTxModal(); closeTransactionSuccess(); }
+      if (event.key === 'Escape') { closeCorrectTxModal(); closeCancelTxModal(); closeTransactionSuccess(); closeImagePopup(); }
     });
     window.addEventListener('resize', function () { if (state.adminTab === 'overview') { drawStockChart(); drawMonthlyUsageChart(); } });
   }
@@ -302,12 +302,12 @@
     return valid;
   }
 
-  function handleDelegatedClick(event) {
-    var printerCard = event.target.closest ? event.target.closest('[data-user-printer]') : null;
+  var IMAGE_POPUP_SELECTOR = '.gas-stock-card .stock-product-photo img, .stock-card .stock-product-photo img, .stock-printer-card .stock-printer-image, .user-printer-card img, .user-ink-image, .selected-ink-visual img, .ink-image-preview img, .printer-admin-card > img, .printer-image-preview img, .site-logo-preview-img'; var imagePopupReturnFocus = null; function getImagePopupTarget(node) { return node && node.closest ? node.closest(IMAGE_POPUP_SELECTOR) : null; } function openImagePopup(image) { var modal = $('imagePopupModal'), preview = $('imagePopupImage'); if (!modal || !preview || !image || !image.src) return; imagePopupReturnFocus = image; preview.src = image.currentSrc || image.src; preview.alt = image.alt || 'รูปภาพขนาดใหญ่'; text('imagePopupCaption', image.alt || ''); modal.classList.add('show'); document.body.classList.add('image-popup-open'); var close = $('closeImagePopupBtn'); if (close) close.focus(); } function closeImagePopup() { var modal = $('imagePopupModal'); if (!modal) return; modal.classList.remove('show'); document.body.classList.remove('image-popup-open'); var restore = imagePopupReturnFocus; imagePopupReturnFocus = null; if (restore && typeof restore.focus === 'function') restore.focus(); } function handleDelegatedClick(event) {
+    var popupImage = getImagePopupTarget(event.target); if (popupImage) { openImagePopup(popupImage); return; }    var printerCard = event.target.closest ? event.target.closest('[data-user-printer]') : null;
     if (printerCard) { selectUserPrinter(printerCard.getAttribute('data-user-printer')); return; }
     var stepper = event.target.closest ? event.target.closest('[data-step-qty]') : null;
     if (stepper) { stepUserQuantity(stepper); return; }
-    var target = event.target.closest ? event.target.closest('[data-action]') : null;
+    var popupClose = event.target.closest ? event.target.closest('#closeImagePopupBtn') : null; if (popupClose || event.target.id === 'imagePopupModal') { closeImagePopup(); return; }    var target = event.target.closest ? event.target.closest('[data-action]') : null;
     if (!target) return;
     var action = target.getAttribute('data-action');
     var inkId = target.getAttribute('data-ink-id') || '';
