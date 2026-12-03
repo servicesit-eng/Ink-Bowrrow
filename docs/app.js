@@ -1848,7 +1848,7 @@
     setLoading(true);
     callServer('submitPrinterTransaction', [state.pendingTransactionPayload]).then(function (result) {
       var summary = (result.items || []).map(function (item) { return item.inkName + ' ' + item.borrowQty + (item.returnQty ? ' / คืน ' + item.returnQty : ''); }).join(', ');
-      showToast('บันทึกรายการ ' + result.txId + ' สำเร็จ · ' + summary, 'success');
+      showTransactionSuccess();
       closeTransactionReview();
       rememberRecentUserProfile();
       resetGasTransactionForm();
