@@ -98,7 +98,7 @@
 
   function showTransactionSuccess() {
     var modal = $('transactionSuccessModal');
-    if (!modal) { showToast('บันทึกเสร็จสิ้นแล้ว', 'success'); return; }
+    if (!modal) { showToast('บันทึกรายการสำเร็จ', 'success'); return; }
     var toast = $('toast');
     if (toast) toast.classList.remove('show');
     if (toastTimer) window.clearTimeout(toastTimer);
@@ -107,13 +107,13 @@
     if (transactionSuccessTimer) window.clearTimeout(transactionSuccessTimer);
     var closeButton = $('closeTransactionSuccessBtn');
     if (closeButton) closeButton.focus();
-    transactionSuccessTimer = window.setTimeout(closeTransactionSuccess, 5000);
+    transactionSuccessTimer = window.setTimeout(closeTransactionSuccess, 3000);
   }
 
   function closeTransactionSuccess() {
     addClass('transactionSuccessModal', 'show', false);
     if (transactionSuccessTimer) window.clearTimeout(transactionSuccessTimer);
-    transactionSuccessTimer = null;
+    transactionSuccessTimer = null; switchPage('form'); window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function setLoading(loading) {
