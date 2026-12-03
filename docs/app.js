@@ -110,7 +110,7 @@
     transactionSuccessTimer = window.setTimeout(closeTransactionSuccess, 3000);
   }
 
-  function closeTransactionSuccess() {
+  function closeTransactionSuccess() { closeTransactionReview();
     addClass('transactionSuccessModal', 'show', false);
     if (transactionSuccessTimer) window.clearTimeout(transactionSuccessTimer);
     transactionSuccessTimer = null; switchPage('form'); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1848,8 +1848,7 @@
     setLoading(true);
     callServer('submitPrinterTransaction', [state.pendingTransactionPayload]).then(function (result) {
       var summary = (result.items || []).map(function (item) { return item.inkName + ' ' + item.borrowQty + (item.returnQty ? ' / คืน ' + item.returnQty : ''); }).join(', ');
-      showTransactionSuccess();
-      closeTransactionReview();
+      closeTransactionReview(); switchPage('form'); showTransactionSuccess();
       rememberRecentUserProfile();
       resetGasTransactionForm();
       return loadPublicData();
