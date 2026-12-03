@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ระบบรับ-คืนหมึก</title>
-  <link rel="stylesheet" href="./styles.css?v=2026120302">
+  <link rel="stylesheet" href="./styles.css?v=2026120303">
 </head>
 <body data-initial-ink-id="" data-initial-page="">
 
@@ -419,11 +419,11 @@
   <div id="loading" class="loading">กำลังดำเนินการ...</div>
   <div id="toast" class="toast"></div>
 
-  <div id="transactionSuccessModal" class="modal-overlay success-overlay" role="alertdialog" aria-modal="true" aria-labelledby="transactionSuccessTitle">
+  <div id="transactionSuccessModal" class="modal-overlay success-overlay" role="alert" aria-live="assertive" aria-atomic="true" aria-labelledby="transactionSuccessTitle">
     <div class="modal-card success-modal-card">
-      <div class="success-mark" aria-hidden="true">✓</div>
-      <h3 id="transactionSuccessTitle">บันทึกเสร็จสิ้นแล้ว</h3>
-      <div class="modal-actions"><button id="closeTransactionSuccessBtn" type="button" class="btn-success">ปิด</button></div>
+      
+      <h3 id="transactionSuccessTitle">บันทึกแล้ว</h3>
+      
     </div>
   </div>
 
@@ -483,6 +483,6 @@
   
   <div id="imagePopupModal" class="modal-overlay image-popup-overlay" role="dialog" aria-modal="true" aria-labelledby="imagePopupTitle"><div class="image-popup-card"><button id="closeImagePopupBtn" type="button" class="image-popup-close" aria-label="ปิดรูปขนาดใหญ่">×</button><h2 id="imagePopupTitle" class="sr-only">ดูรูปภาพขนาดใหญ่</h2><img id="imagePopupImage" class="image-popup-image" alt="" /><p id="imagePopupCaption" class="image-popup-caption"></p></div></div>  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js?v=2026120301"></script>
-  <script src="./app.js?v=2026120301"></script>
+  <script src="./app.js?v=2026120303"></script>
 </body>
 </html>
