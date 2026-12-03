@@ -419,6 +419,14 @@
   <div id="loading" class="loading">กำลังดำเนินการ...</div>
   <div id="toast" class="toast"></div>
 
+  <div id="transactionSuccessModal" class="modal-overlay success-overlay" role="alertdialog" aria-modal="true" aria-labelledby="transactionSuccessTitle">
+    <div class="modal-card success-modal-card">
+      <div class="success-mark" aria-hidden="true">✓</div>
+      <h3 id="transactionSuccessTitle">บันทึกเสร็จสิ้นแล้ว</h3>
+      <div class="modal-actions"><button id="closeTransactionSuccessBtn" type="button" class="btn-success">ปิด</button></div>
+    </div>
+  </div>
+
   <div id="transactionReviewModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="transactionReviewTitle">
     <div class="modal-card review-modal-card">
       <p class="section-kicker">ตรวจสอบก่อนบันทึก</p><h3 id="transactionReviewTitle">ยืนยันรายการยืม–คืน</h3>

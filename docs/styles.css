@@ -289,6 +289,12 @@
   .modal-card { width: min(440px, 100%); padding: 22px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: #ffffff; box-shadow: var(--shadow); }
   .modal-card h3 { margin-top: 0; }
   .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .modal-overlay.success-overlay { z-index: 70; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+  .success-modal-card { width: min(380px, 100%); padding: 28px 24px 20px; text-align: center; animation: successModalIn 0.24s var(--ease) both; }
+  .success-mark { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 16px; border: 1px solid #bbf7d0; border-radius: 50%; color: #fff; font-size: 30px; font-weight: 800; background: var(--success); box-shadow: 0 0 0 7px var(--success-tint); }
+  .success-modal-card h3 { margin: 0; color: var(--success); font-size: 21px; }
+  .success-modal-card .modal-actions { justify-content: center; margin-top: 18px; padding-top: 16px; }
+  .success-modal-card .modal-actions button { min-width: 112px; min-height: 42px; }
   .corrected-badge { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: var(--warning-tint); color: var(--warning); font-size: 10.5px; font-weight: 800; cursor: help; }
   .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: var(--radius-sm); white-space: nowrap; }
   .transaction-cancelled { opacity: 0.62; background: #fff8f6; }
@@ -312,6 +318,7 @@
   /* ========================================== */
   @keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes successModalIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes loginIconFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-2deg); } }
   @keyframes loginIconGlow { 0%, 100% { opacity: 0; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1); } }

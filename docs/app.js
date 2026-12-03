@@ -96,6 +96,26 @@
     toastTimer = window.setTimeout(function () { toast.classList.remove('show'); }, 4200);
   }
 
+  function showTransactionSuccess() {
+    var modal = $('transactionSuccessModal');
+    if (!modal) { showToast('บันทึกเสร็จสิ้นแล้ว', 'success'); return; }
+    var toast = $('toast');
+    if (toast) toast.classList.remove('show');
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = null;
+    addClass('transactionSuccessModal', 'show', true);
+    if (transactionSuccessTimer) window.clearTimeout(transactionSuccessTimer);
+    var closeButton = $('closeTransactionSuccessBtn');
+    if (closeButton) closeButton.focus();
+    transactionSuccessTimer = window.setTimeout(closeTransactionSuccess, 5000);
+  }
+
+  function closeTransactionSuccess() {
+    addClass('transactionSuccessModal', 'show', false);
+    if (transactionSuccessTimer) window.clearTimeout(transactionSuccessTimer);
+    transactionSuccessTimer = null;
+  }
+
   function setLoading(loading) {
     loadingDepth = loading ? loadingDepth + 1 : Math.max(0, loadingDepth - 1);
     addClass('loading', 'show', loadingDepth > 0);
@@ -233,6 +253,7 @@
     bindClick('clearUserInksBtn', clearUserInkSelection);
     bindClick('cancelTransactionReviewBtn', closeTransactionReview);
     bindClick('confirmTransactionBtn', confirmTransactionSubmit);
+    bindClick('closeTransactionSuccessBtn', closeTransactionSuccess);
     bindChange('borrowerName', rememberRecentUserProfile);
     bindChange('department', rememberRecentUserProfile);
     bindInput('historyBorrowerFilter', filterHistoryTransactions);
@@ -263,7 +284,7 @@
     document.addEventListener('input', handleDelegatedInput);
     document.addEventListener('change', handleDelegatedChange);
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') { closeCorrectTxModal(); closeCancelTxModal(); }
+      if (event.key === 'Escape') { closeCorrectTxModal(); closeCancelTxModal(); closeTransactionSuccess(); }
     });
     window.addEventListener('resize', function () { if (state.adminTab === 'overview') { drawStockChart(); drawMonthlyUsageChart(); } });
   }
@@ -642,14 +663,15 @@
     var button = $('confirmTransactionBtn');
     if (button) button.disabled = true;
     setLoading(true);
-    callServer('submitPrinterTransaction', [state.pendingTransactionPayload]).then(function (result) {
-      var summary = (result.items || []).map(function (item) { return item.inkName + ' ' + item.borrowQty + (item.returnQty ? ' / คืน ' + item.returnQty : ''); }).join(', ');
-      showToast('บันทึกรายการ ' + result.txId + ' สำเร็จ · ' + summary, 'success');
+    callServer('submitPrinterTransaction', [state.pendingTransactionPayload]).then(function () {
       closeTransactionReview();
       rememberRecentUserProfile();
       if ($('note')) $('note').value = '';
       clearUserInkSelection();
-      return loadPublicData();
+      showTransactionSuccess();
+      return loadPublicData().catch(function (error) {
+        showToast('บันทึกแล้ว แต่โหลดข้อมูลล่าสุดไม่สำเร็จ: ' + normalizeError(error).message, 'error');
+      });
     }).then(function () { return state.adminVerified && state.page === 'admin' ? loadAdminData({ silent: true }) : null; })
       .catch(function (error) { showToast(normalizeError(error).message, 'error'); })
       .then(function () { if (button) button.disabled = false; setLoading(false); });
