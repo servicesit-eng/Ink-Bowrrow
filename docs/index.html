@@ -323,7 +323,7 @@
               <div class="card">
                 <div class="card-title-row">
                   <h3>สำรองข้อมูล (Backup)</h3>
-                  <button id="openLegacyBackupBtn" type="button" class="btn-primary">เปิดงานสำรองใน GAS</button>
+                  <button id="openLegacyBackupBtn" type="button" class="btn-primary" disabled aria-disabled="true">GAS ปิดใช้งานชั่วคราว</button>
                 </div>
                 <p class="muted small">งานสำรอง Google Sheets ไป Google Drive ยังทำงานใน Apps Script เดิม กดปุ่มเพื่อเปิดหน้า GAS สำหรับสั่งสำรองหรือจัดการ Trigger</p>
               </div>
@@ -358,7 +358,7 @@
               <div class="card">
                 <div class="card-title-row">
                   <div><h3>อีเมลแจ้งเตือนระบบ</h3><p class="small muted">รายชื่อผู้รับถูกเก็บใน Supabase ส่วน Trigger ส่งอีเมลรายวันยังทำงานผ่าน GAS เดิม</p></div>
-                  <button id="openLegacyNotificationBtn" type="button" class="btn-ghost">เปิดการตั้งค่า GAS</button>
+                  <button id="openLegacyNotificationBtn" type="button" class="btn-ghost" disabled aria-disabled="true">GAS ปิดใช้งานชั่วคราว</button>
                 </div>
                 <form id="notificationEmailForm" class="inline-form">
                   <label for="notificationEmail">เพิ่มอีเมลผู้รับ</label>
