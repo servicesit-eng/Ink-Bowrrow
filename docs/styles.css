@@ -292,9 +292,9 @@
   .modal-overlay.success-overlay { z-index: 70; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
   .success-modal-card { width: min(300px, calc(100% - 36px)); padding: 20px 22px; text-align: center; animation: successModalIn 0.24s var(--ease) both; }
   .success-mark { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 16px; border: 1px solid #bbf7d0; border-radius: 50%; color: #fff; font-size: 30px; font-weight: 800; background: var(--success); box-shadow: 0 0 0 7px var(--success-tint); }
-  .success-modal-card h3 { margin: 0; color: var(--text); font-size: 20px; line-height: 1.35; }
+  .success-modal-card h3 { margin: 0; color: var(--text); font-size: 20px; line-height: 1.35; } .success-modal-card p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
   .success-modal-card .modal-actions { justify-content: center; margin-top: 18px; padding-top: 16px; }
-  .success-modal-card .modal-actions button { min-width: 112px; min-height: 42px; }
+  .success-modal-card .btn-success { min-width: 190px; min-height: 42px; padding: 10px 14px; border: 0; border-radius: var(--radius-sm); color: #fff; font: inherit; font-weight: 700; background: var(--success); cursor: pointer; box-shadow: var(--shadow-sm); } .success-modal-card .btn-success:hover { background: #166534; } .success-modal-card .btn-success:focus-visible { outline: 3px solid rgba(21, 128, 61, .25); outline-offset: 2px; }
   .corrected-badge { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: var(--warning-tint); color: var(--warning); font-size: 10.5px; font-weight: 800; cursor: help; }
   .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: var(--radius-sm); white-space: nowrap; }
   .transaction-cancelled { opacity: 0.62; background: #fff8f6; }
