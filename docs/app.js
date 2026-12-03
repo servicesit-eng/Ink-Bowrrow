@@ -355,7 +355,8 @@
   }
 
   /* ---------------- Public page ---------------- */
-  function loadPublicData() {
+  function loadPublicData(options) {
+    var loadOptions = options || {};
     setLoading(true);
     return callServer('getPublicData', [state.selectedInkId || initialInkId])
       .then(function (data) {
@@ -366,8 +367,8 @@
       })
       .catch(function (error) {
         var message = normalizeError(error).message;
-        setPublicLoadError(message);
-        showToast(message, 'error');
+        if (!loadOptions.preserveExistingData) setPublicLoadError(message);
+        if (!loadOptions.silent) showToast(message, 'error');
         throw error;
       })
       .then(function (result) { setLoading(false); return result; }, function (error) { setLoading(false); throw error; });
@@ -1841,6 +1842,19 @@
     toggleReturnBox();
   }
 
+  function refreshPublicDataAfterTransaction() {
+    var options = { silent: true, preserveExistingData: true };
+    return loadPublicData(options).catch(function () {
+      return new Promise(function (resolve) { window.setTimeout(resolve, 800); })
+        .then(function () { return loadPublicData(options); })
+        .catch(function (error) {
+          console.warn('Transaction saved, but refreshing public stock failed:', normalizeError(error).message);
+          text('serverTime', 'บันทึกแล้ว แต่ยังโหลดสต็อกล่าสุดไม่ได้');
+          return null;
+        });
+    });
+  }
+
   function confirmTransactionSubmit() {
     if (!state.pendingTransactionPayload) return;
     var button = $('confirmTransactionBtn');
@@ -1851,7 +1865,7 @@
       closeTransactionReview(); switchPage('form'); showTransactionSuccess();
       rememberRecentUserProfile();
       resetGasTransactionForm();
-      return loadPublicData();
+      return refreshPublicDataAfterTransaction();
     }).then(function () { return state.adminVerified && state.page === 'admin' ? loadAdminData({ silent: true }) : null; })
       .catch(function (error) { showToast(normalizeError(error).message, 'error'); })
       .then(function () { if (button) button.disabled = false; setLoading(false); });
