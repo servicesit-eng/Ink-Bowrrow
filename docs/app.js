@@ -1663,10 +1663,10 @@
     return String(value || '').trim().toLocaleLowerCase();
   }
 
-  function renderSearchableOptions(field) {
+  function renderSearchableOptions(field, queryValue) {
     var menu = $(field.getAttribute('aria-controls'));
     if (!menu) return;
-    var query = normalizeSuggestionQuery(field.value);
+    var query = normalizeSuggestionQuery(arguments.length > 1 ? queryValue : field.value);
     var matches = (field.searchOptions || []).filter(function (value) {
       return !query || normalizeSuggestionQuery(value).indexOf(query) >= 0;
     });
@@ -1756,13 +1756,17 @@
         if (!wrapper.contains(document.activeElement)) closeSearchableOptions(field);
       }, 0);
     });
+    menu.addEventListener('pointerdown', function (event) {
+      var option = event.target.closest ? event.target.closest('[data-search-value]') : null;
+      if (option) event.preventDefault();
+    });
     menu.addEventListener('click', function (event) {
       var option = event.target.closest ? event.target.closest('[data-search-value]') : null;
       if (option) selectSearchableOption(field, option.getAttribute('data-search-value'));
     });
     toggle.addEventListener('click', function () {
       if (field.getAttribute('aria-expanded') === 'true') closeSearchableOptions(field);
-      else { field.focus(); renderSearchableOptions(field); }
+      else { field.focus(); renderSearchableOptions(field, ''); }
     });
     document.addEventListener('pointerdown', function (event) {
       if (!wrapper.contains(event.target)) closeSearchableOptions(field);
