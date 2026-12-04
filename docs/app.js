@@ -1636,12 +1636,8 @@
    * backwards compatibility, but are intentionally not used by this form.
    */
   function renderGasSuggestions() {
-    var profile = {};
-    try { profile = JSON.parse(safeStorageGet(getLocalStorage(), 'INK_RECENT_USER_PROFILE_V1') || '{}') || {}; } catch (error) {}
-    var recentNames = Array.isArray(profile.names) ? profile.names : [];
-    var recentDepartments = Array.isArray(profile.departments) ? profile.departments : [];
-    var names = uniqueSuggestionValues(recentNames.concat((state.employees || []).map(function (row) { return row.fullName || row.name || ''; })));
-    var departments = uniqueSuggestionValues(recentDepartments.concat((state.departments || []).map(function (row) { return row.departmentName || row.name || ''; })));
+    var names = uniqueSuggestionValues((state.employees || []).map(function (row) { return row.fullName || row.name || ''; }));
+    var departments = uniqueSuggestionValues((state.departments || []).map(function (row) { return row.departmentName || row.name || ''; }));
     var nameField = $('borrowerName');
     var departmentField = $('department');
     if (nameField) nameField.searchOptions = names;
@@ -1730,6 +1726,7 @@
     field.dataset.searchDropdownBound = '1';
     field.searchOptions = [];
     field._activeSearchOption = -1;
+    var pendingOptionPointer = null;
     field.addEventListener('focus', function () { renderSearchableOptions(field); });
     field.addEventListener('input', function () { renderSearchableOptions(field); });
     field.addEventListener('keydown', function (event) {
@@ -1758,11 +1755,24 @@
     });
     menu.addEventListener('pointerdown', function (event) {
       var option = event.target.closest ? event.target.closest('[data-search-value]') : null;
-      if (option) event.preventDefault();
+      if (!option) return;
+      pendingOptionPointer = { option: option, pointerId: event.pointerId };
     });
+    menu.addEventListener('pointerup', function (event) {
+      var pending = pendingOptionPointer;
+      pendingOptionPointer = null;
+      var option = event.target.closest ? event.target.closest('[data-search-value]') : null;
+      if (pending && pending.pointerId === event.pointerId && option === pending.option) {
+        selectSearchableOption(field, option.getAttribute('data-search-value'));
+      }
+    });
+    menu.addEventListener('pointercancel', function () { pendingOptionPointer = null; });
     menu.addEventListener('click', function (event) {
       var option = event.target.closest ? event.target.closest('[data-search-value]') : null;
-      if (option) selectSearchableOption(field, option.getAttribute('data-search-value'));
+      if (!option) return;
+      var value = option.getAttribute('data-search-value');
+      if (field.value === value && field.getAttribute('aria-expanded') === 'false') return;
+      selectSearchableOption(field, value);
     });
     toggle.addEventListener('click', function () {
       if (field.getAttribute('aria-expanded') === 'true') closeSearchableOptions(field);
