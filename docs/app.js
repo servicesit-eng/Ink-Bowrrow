@@ -689,15 +689,16 @@
     } catch (error) { safeStorageRemove(getLocalStorage(), 'INK_RECENT_USER_PROFILE_V1'); }
   }
 
-  function rememberRecentUserProfile() {
+  function rememberRecentUserProfile(event) {
+    var changedField = event && event.currentTarget ? event.currentTarget.id : '';
     var name = String($('borrowerName') && $('borrowerName').value || '').trim();
     var department = String($('department') && $('department').value || '').trim();
     var profile = {};
     try { profile = JSON.parse(safeStorageGet(getLocalStorage(), 'INK_RECENT_USER_PROFILE_V1') || '{}'); } catch (error) {}
     if (name) profile.names = [name].concat(profile.names || []).filter(function (value, index, all) { return value && all.indexOf(value) === index; }).slice(0, 8);
     if (department) profile.departments = [department].concat(profile.departments || []).filter(function (value, index, all) { return value && all.indexOf(value) === index; }).slice(0, 8);
-    profile.lastName = name || profile.lastName || '';
-    profile.lastDepartment = department || profile.lastDepartment || '';
+    if (name || changedField === 'borrowerName') profile.lastName = name;
+    if (department || changedField === 'department') profile.lastDepartment = department;
     safeStorageSet(getLocalStorage(), 'INK_RECENT_USER_PROFILE_V1', JSON.stringify(profile));
     renderGasSuggestions();
     restoreRecentUserProfile();
