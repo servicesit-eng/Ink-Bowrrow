@@ -686,8 +686,6 @@
       var profile = JSON.parse(saved);
       if ($('borrowerName') && !$('borrowerName').value) $('borrowerName').value = profile.lastName || '';
       if ($('department') && !$('department').value) $('department').value = profile.lastDepartment || '';
-      if ($('borrowerNameSuggestions')) $('borrowerNameSuggestions').innerHTML = (profile.names || []).map(function (value) { return '<option value="' + escapeAttr(value) + '"></option>'; }).join('');
-      if ($('departmentSuggestions')) $('departmentSuggestions').innerHTML = (profile.departments || []).map(function (value) { return '<option value="' + escapeAttr(value) + '"></option>'; }).join('');
     } catch (error) { safeStorageRemove(getLocalStorage(), 'INK_RECENT_USER_PROFILE_V1'); }
   }
 
@@ -701,6 +699,7 @@
     profile.lastName = name || profile.lastName || '';
     profile.lastDepartment = department || profile.lastDepartment || '';
     safeStorageSet(getLocalStorage(), 'INK_RECENT_USER_PROFILE_V1', JSON.stringify(profile));
+    renderGasSuggestions();
     restoreRecentUserProfile();
   }
 
@@ -1637,12 +1636,137 @@
    * backwards compatibility, but are intentionally not used by this form.
    */
   function renderGasSuggestions() {
-    var names = (state.employees || []).map(function (row) { return row.fullName || row.name || ''; }).filter(Boolean);
-    var departments = (state.departments || []).map(function (row) { return row.departmentName || row.name || ''; }).filter(Boolean);
-    var nameList = $('borrowerNameSuggestions');
-    var departmentList = $('departmentSuggestions');
-    if (nameList) nameList.innerHTML = names.map(function (value) { return '<option value="' + escapeAttr(value) + '"></option>'; }).join('');
-    if (departmentList) departmentList.innerHTML = departments.map(function (value) { return '<option value="' + escapeAttr(value) + '"></option>'; }).join('');
+    var profile = {};
+    try { profile = JSON.parse(safeStorageGet(getLocalStorage(), 'INK_RECENT_USER_PROFILE_V1') || '{}') || {}; } catch (error) {}
+    var recentNames = Array.isArray(profile.names) ? profile.names : [];
+    var recentDepartments = Array.isArray(profile.departments) ? profile.departments : [];
+    var names = uniqueSuggestionValues(recentNames.concat((state.employees || []).map(function (row) { return row.fullName || row.name || ''; })));
+    var departments = uniqueSuggestionValues(recentDepartments.concat((state.departments || []).map(function (row) { return row.departmentName || row.name || ''; })));
+    var nameField = $('borrowerName');
+    var departmentField = $('department');
+    if (nameField) nameField.searchOptions = names;
+    if (departmentField) departmentField.searchOptions = departments;
+    if (nameField && nameField.getAttribute('aria-expanded') === 'true') renderSearchableOptions(nameField);
+    if (departmentField && departmentField.getAttribute('aria-expanded') === 'true') renderSearchableOptions(departmentField);
+  }
+
+  function uniqueSuggestionValues(values) {
+    var seen = Object.create(null);
+    return (values || []).map(function (value) { return String(value || '').trim(); }).filter(function (value) {
+      if (!value || seen[value]) return false;
+      seen[value] = true;
+      return true;
+    });
+  }
+
+  function normalizeSuggestionQuery(value) {
+    return String(value || '').trim().toLocaleLowerCase();
+  }
+
+  function renderSearchableOptions(field) {
+    var menu = $(field.getAttribute('aria-controls'));
+    if (!menu) return;
+    var query = normalizeSuggestionQuery(field.value);
+    var matches = (field.searchOptions || []).filter(function (value) {
+      return !query || normalizeSuggestionQuery(value).indexOf(query) >= 0;
+    });
+    var visible = matches.slice(0, 40);
+    menu.innerHTML = visible.map(function (value, index) {
+      return '<button type="button" class="searchable-option" role="option" id="' + escapeAttr(field.id) + '-option-' + index + '" aria-selected="false" data-search-value="' + escapeAttr(value) + '">' + escapeHtml(value) + '</button>';
+    }).join('');
+    if (!matches.length) {
+      menu.innerHTML = '<div class="searchable-empty" role="presentation">' + (query ? 'ไม่พบรายการที่ตรงกัน · พิมพ์ชื่อเองได้' : 'ยังไม่มีรายการให้เลือก · พิมพ์ข้อมูลได้เลย') + '</div>';
+    } else if (matches.length > visible.length) {
+      menu.innerHTML += '<div class="searchable-more" role="presentation">แสดง 40 รายการแรก · พิมพ์เพิ่มเพื่อค้นหา</div>';
+    }
+    menu.hidden = false;
+    field.setAttribute('aria-expanded', 'true');
+    field.removeAttribute('aria-activedescendant');
+    field._activeSearchOption = -1;
+    var wrapper = field.closest('[data-searchable-field]');
+    var toggle = wrapper && wrapper.querySelector('[data-searchable-toggle]');
+    if (toggle) toggle.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeSearchableOptions(field) {
+    var menu = $(field.getAttribute('aria-controls'));
+    if (menu) menu.hidden = true;
+    field.setAttribute('aria-expanded', 'false');
+    field.removeAttribute('aria-activedescendant');
+    field._activeSearchOption = -1;
+    var wrapper = field.closest('[data-searchable-field]');
+    var toggle = wrapper && wrapper.querySelector('[data-searchable-toggle]');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function setActiveSearchOption(field, index) {
+    var menu = $(field.getAttribute('aria-controls'));
+    var options = menu ? menu.querySelectorAll('[data-search-value]') : [];
+    if (!options.length) return;
+    var active = Math.max(0, Math.min(index, options.length - 1));
+    Array.prototype.forEach.call(options, function (option, optionIndex) {
+      option.setAttribute('aria-selected', optionIndex === active ? 'true' : 'false');
+    });
+    field._activeSearchOption = active;
+    field.setAttribute('aria-activedescendant', options[active].id);
+    if (options[active].scrollIntoView) options[active].scrollIntoView({ block: 'nearest' });
+  }
+
+  function selectSearchableOption(field, value) {
+    field.value = value;
+    field.focus();
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+    closeSearchableOptions(field);
+  }
+
+  function wireSearchableDropdown(fieldId) {
+    var field = $(fieldId);
+    if (!field || field.dataset.searchDropdownBound) return;
+    var wrapper = field.closest('[data-searchable-field]');
+    var menu = $(field.getAttribute('aria-controls'));
+    var toggle = wrapper && wrapper.querySelector('[data-searchable-toggle]');
+    if (!wrapper || !menu || !toggle) return;
+    field.dataset.searchDropdownBound = '1';
+    field.searchOptions = [];
+    field._activeSearchOption = -1;
+    field.addEventListener('focus', function () { renderSearchableOptions(field); });
+    field.addEventListener('input', function () { renderSearchableOptions(field); });
+    field.addEventListener('keydown', function (event) {
+      var isOpen = field.getAttribute('aria-expanded') === 'true';
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (!isOpen) renderSearchableOptions(field);
+        var options = menu.querySelectorAll('[data-search-value]');
+        if (!options.length) return;
+        event.preventDefault();
+        var next = field._activeSearchOption;
+        if (event.key === 'ArrowDown') next = next < 0 ? 0 : next + 1;
+        else next = next < 0 ? options.length - 1 : next - 1;
+        setActiveSearchOption(field, next);
+      } else if (event.key === 'Enter' && isOpen && field._activeSearchOption >= 0) {
+        var activeOption = menu.querySelectorAll('[data-search-value]')[field._activeSearchOption];
+        if (activeOption) { event.preventDefault(); selectSearchableOption(field, activeOption.getAttribute('data-search-value')); }
+      } else if (event.key === 'Escape' && isOpen) {
+        event.preventDefault();
+        closeSearchableOptions(field);
+      }
+    });
+    wrapper.addEventListener('focusout', function () {
+      window.setTimeout(function () {
+        if (!wrapper.contains(document.activeElement)) closeSearchableOptions(field);
+      }, 0);
+    });
+    menu.addEventListener('click', function (event) {
+      var option = event.target.closest ? event.target.closest('[data-search-value]') : null;
+      if (option) selectSearchableOption(field, option.getAttribute('data-search-value'));
+    });
+    toggle.addEventListener('click', function () {
+      if (field.getAttribute('aria-expanded') === 'true') closeSearchableOptions(field);
+      else { field.focus(); renderSearchableOptions(field); }
+    });
+    document.addEventListener('pointerdown', function (event) {
+      if (!wrapper.contains(event.target)) closeSearchableOptions(field);
+    });
   }
 
   function setPublicLoadError(message) {
@@ -1873,6 +1997,8 @@
   }
 
   function wireGasUserFields() {
+    wireSearchableDropdown('borrowerName');
+    wireSearchableDropdown('department');
     var borrow = $('borrowInkId');
     var returnToggle = $('returnEnabled');
     var returnInk = $('returnInkId');

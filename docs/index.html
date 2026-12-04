@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ระบบรับ-คืนหมึก</title>
-  <link rel="stylesheet" href="./styles.css?v=2026120307">
+  <link rel="stylesheet" href="./styles.css?v=2026120401">
 </head>
 <body data-initial-ink-id="" data-initial-page="">
 
@@ -41,8 +41,22 @@
           </div>
           <form id="transactionForm">
             <div class="gas-identity-grid">
-              <div><label for="borrowerName">ชื่อผู้ทำรายการ</label><input id="borrowerName" name="borrowerName" list="borrowerNameSuggestions" placeholder="พิมพ์เพื่อค้นหารายชื่อ" autocomplete="name" data-letters-only="true" required /><datalist id="borrowerNameSuggestions"></datalist></div>
-              <div><label for="department">หน่วยงาน / ห้อง / แผนก</label><input id="department" name="department" list="departmentSuggestions" placeholder="พิมพ์เพื่อค้นหาแผนก" autocomplete="organization" data-letters-only="true" required /><datalist id="departmentSuggestions"></datalist></div>
+              <div class="searchable-field" data-searchable-field>
+                <label for="borrowerName">ชื่อผู้ทำรายการ</label>
+                <div class="searchable-input-wrap">
+                  <input id="borrowerName" name="borrowerName" placeholder="พิมพ์เพื่อค้นหารายชื่อ" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="borrowerNameOptions" data-letters-only="true" required />
+                  <button class="searchable-toggle" type="button" data-searchable-toggle aria-label="แสดงรายชื่อผู้ทำรายการ" aria-expanded="false" aria-controls="borrowerNameOptions">▾</button>
+                </div>
+                <div id="borrowerNameOptions" class="searchable-options" role="listbox" aria-label="รายชื่อผู้ทำรายการ" hidden></div>
+              </div>
+              <div class="searchable-field" data-searchable-field>
+                <label for="department">หน่วยงาน / ห้อง / แผนก</label>
+                <div class="searchable-input-wrap">
+                  <input id="department" name="department" placeholder="พิมพ์เพื่อค้นหาแผนก" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="departmentOptions" data-letters-only="true" required />
+                  <button class="searchable-toggle" type="button" data-searchable-toggle aria-label="แสดงหน่วยงานและแผนก" aria-expanded="false" aria-controls="departmentOptions">▾</button>
+                </div>
+                <div id="departmentOptions" class="searchable-options" role="listbox" aria-label="หน่วยงาน ห้อง และแผนก" hidden></div>
+              </div>
             </div>
 
             <section class="user-step gas-step">
@@ -483,6 +497,6 @@
   
   <div id="imagePopupModal" class="modal-overlay image-popup-overlay" role="dialog" aria-modal="true" aria-labelledby="imagePopupTitle"><div class="image-popup-card"><button id="closeImagePopupBtn" type="button" class="image-popup-close" aria-label="ปิดรูปขนาดใหญ่">×</button><h2 id="imagePopupTitle" class="sr-only">ดูรูปภาพขนาดใหญ่</h2><img id="imagePopupImage" class="image-popup-image" alt="" /><p id="imagePopupCaption" class="image-popup-caption"></p></div></div>  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js?v=2026120301"></script>
-  <script src="./app.js?v=2026120309"></script>
+  <script src="./app.js?v=2026120401"></script>
 </body>
 </html>
