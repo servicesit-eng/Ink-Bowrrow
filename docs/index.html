@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ระบบรับ-คืนหมึก</title>
-  <link rel="stylesheet" href="./styles.css?v=2026120802">
+  <link rel="stylesheet" href="./styles.css?v=2026120803">
 </head>
 <body data-initial-ink-id="" data-initial-page="">
 
@@ -147,10 +147,10 @@
           <div class="admin-main">
             <div class="admin-panel-header">
               <div>
-                <h2 style="margin-bottom:2px;">Admin Dashboard</h2>
+                <h2>Admin Dashboard</h2>
                 <p class="small" id="adminCurrentUser">Admin: -</p>
               </div>
-              <div class="form-actions" style="margin:0; padding:0; border:0;">
+              <div class="admin-panel-header-actions">
                 <button type="button" class="btn-danger" id="logoutBtn">Logout</button>
               </div>
             </div>
@@ -302,7 +302,12 @@
             <!-- Tab: ประวัติรายการ -->
             <div class="admin-tab-panel hidden" data-tab-panel="history">
               <div class="card">
-                <h3>ประวัติรับ-คืนล่าสุด</h3>
+                <div class="history-section-heading">
+                  <div>
+                    <h3>ประวัติรับ-คืนล่าสุด</h3>
+                    <p>ค้นหาและตรวจสอบรายการหมึก ผู้ทำรายการ และสถานะได้จากที่นี่</p>
+                  </div>
+                </div>
                 <div class="history-filter-grid"><div><label for="historyDateFrom">ตั้งแต่วันที่</label><input id="historyDateFrom" type="date" /></div><div><label for="historyDateTo">ถึงวันที่</label><input id="historyDateTo" type="date" /></div><div><label for="historyPrinterFilter">เครื่องพิมพ์</label><select id="historyPrinterFilter"><option value="">ทุกเครื่อง</option></select></div><div><label for="historyInkFilter">ชนิดหมึก</label><select id="historyInkFilter"><option value="">ทุกชนิด</option></select></div><div><label for="historyBorrowerFilter">ค้นหาผู้ทำรายการ</label><input id="historyBorrowerFilter" type="search" placeholder="ชื่อผู้ทำรายการ" /></div></div>
                 <div class="table-wrap">
                   <table class="history-table transaction-history-table">
