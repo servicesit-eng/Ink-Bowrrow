@@ -1383,7 +1383,7 @@
       var hasInk = (tx.items || []).some(function (item) { return item.inkId === inkFilter; }) || tx.borrowInkId === inkFilter;
       return matchesDateRange && (!printerFilter || tx.printerId === printerFilter) && (!inkFilter || hasInk) && (!borrowerFilter || (String(tx.borrowerName || '') + ' ' + String(tx.department || '')).toLowerCase().indexOf(borrowerFilter) >= 0);
     });
-    if (!items.length) { node.innerHTML = '<tr><td colspan="6">ยังไม่มีรายการ</td></tr>'; return; }
+    if (!items.length) { node.innerHTML = '<tr><td colspan="5">ยังไม่มีรายการ</td></tr>'; return; }
     var html = '';
     items.forEach(function (tx) {
       state.transactionById[tx.txId] = tx;
@@ -1408,15 +1408,9 @@
         '<div class="history-row-actions">' + (!tx.items.length ? '<button type="button" class="btn-warning btn-sm" data-action="correct-tx" data-tx-id="' + escapeAttr(tx.txId) + '">แก้ไข</button>' : '') +
         (tx.action === 'EXCHANGE' ? '<button type="button" class="btn-danger btn-sm" data-action="cancel-tx" data-tx-id="' + escapeAttr(tx.txId) + '">ยกเลิก</button>' : '') + '</div>';
       var itemLabel = detailItems.length ? '<details class="tx-items-details" open><summary>หมึก ' + detailItems.length + ' ชนิด · ยืมรวม ' + numberValue(tx.totalBorrowQty || tx.borrowQty) + '</summary>' + details + '</details>' : escapeHtml(action);
-      var recordedPrinter = String(tx.printerName || '').trim();
-      if (recordedPrinter === '—') recordedPrinter = '';
-      var printerCell = recordedPrinter
-        ? '<span class="history-recorded-printer"><b>' + escapeHtml(recordedPrinter) + '</b></span>'
-        : tx.printerId
-          ? '<span class="history-not-recorded">บันทึกรหัสเครื่องไว้ แต่ไม่มีชื่อเครื่องในรายการ</span>'
-          : '<span class="history-not-recorded">ไม่ได้ระบุเครื่องในรายการ</span>';
       var personCell = '<span class="history-person"><b>' + escapeHtml(tx.borrowerName || '-') + '</b><small>หน่วยงาน: ' + escapeHtml(tx.department || 'ไม่ระบุ') + '</small></span>';
-      html += '<tr><td data-label="วันที่บันทึก">' + escapeHtml(formatHistoryDate(tx.txDate)) + '</td><td data-label="เครื่องในรายการ">' + printerCell + '</td><td data-label="ผู้ทำรายการ">' + personCell + '</td><td data-label="หมึก / เครื่องรองรับ">' + itemLabel + renderCorrectedBadge(tx) + (tx.isCancelled ? '<small class="history-status-cancelled">' + escapeHtml(action) + '</small>' : '') + '</td><td data-label="หมายเหตุ">' + escapeHtml(tx.note || '') + '</td><td data-label="จัดการ">' + manage + '</td></tr>';
+      var note = String(tx.note || '').trim();
+      html += '<tr><td data-label="วันที่บันทึก">' + escapeHtml(formatHistoryDate(tx.txDate)) + '</td><td data-label="ผู้ทำรายการ">' + personCell + '</td><td data-label="รายการหมึก / เครื่องที่รองรับ">' + itemLabel + renderCorrectedBadge(tx) + (tx.isCancelled ? '<small class="history-status-cancelled">' + escapeHtml(action) + '</small>' : '') + '</td><td data-label="หมายเหตุ">' + (note ? escapeHtml(note) : '<span class="history-empty-note">—</span>') + '</td><td data-label="จัดการ">' + manage + '</td></tr>';
     });
     node.innerHTML = html;
   }

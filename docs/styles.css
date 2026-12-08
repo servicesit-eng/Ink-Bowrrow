@@ -646,17 +646,17 @@
   .printer-ink-check span { display:grid; min-width:0; gap:2px; }
   .printer-ink-check small { color:var(--muted); font-size:11px; }
   .printer-ink-check.disabled { opacity:.55; }
-  .tx-items-details { min-width:180px; }
-  .tx-items-details summary { cursor:pointer; color:var(--primary-dark); font-weight:700; }
-  .tx-item-detail { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px solid var(--border); }
-  .tx-item-detail > span { display:grid; gap:2px; }
-  .tx-item-detail small { color:var(--muted); font-size:11px; }
+  .tx-items-details { min-width:220px; }
+  .tx-items-details summary { padding:7px 9px; border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--primary-dark); font-weight:700; background:var(--primary-tint); cursor:pointer; }
+  .tx-item-detail { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-top:7px; padding:9px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--card); box-shadow:var(--shadow-sm); }
+  .tx-item-detail > span { display:grid; flex:1; min-width:0; gap:3px; }
+  .tx-item-detail small { color:var(--muted); font-size:11px; line-height:1.45; }
   .tx-item-detail small.tx-item-printers { display:block; margin-top:2px; color:var(--primary-dark); line-height:1.4; overflow-wrap:anywhere; }
-  .history-person { display:grid; gap:3px; min-width:0; }
-  .history-person small { display:block; color:var(--muted); line-height:1.4; overflow-wrap:anywhere; }
-  .history-recorded-printer { display:grid; gap:3px; }
-  .history-recorded-printer small { color:var(--muted); font-size:11px; }
-  .history-not-recorded { color:var(--muted); font-size:11px; }
+  .history-person { display:grid; gap:4px; min-width:0; }
+  .history-person b { line-height:1.4; overflow-wrap:anywhere; }
+  .history-person small { display:block; padding-left:8px; border-left:2px solid var(--border-strong); color:var(--muted); line-height:1.45; overflow-wrap:anywhere; }
+  .history-empty-note { color:var(--muted); }
+  .transaction-history-table td[data-label="วันที่บันทึก"] { font-variant-numeric:tabular-nums; font-weight:700; white-space:nowrap; }
   .migration-actions { margin:10px 0; }
   .history-filter-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px; margin:12px 0; }
   .history-filter-grid label { font-size:11px; }
@@ -709,6 +709,8 @@
     .printer-admin-actions { flex-direction:column; }
     .printer-admin-actions button { min-height:40px; }
     .history-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .transaction-history-table tr { margin-bottom:12px; padding:10px 12px; border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); }
+    .transaction-history-table td { gap:6px; padding:8px 0; }
     .history-filter-grid input,.history-filter-grid select { min-height:42px; font-size:16px; }
     .ink-admin-table,.ink-admin-table tbody { display:block; width:100%; min-width:0; }
     .ink-admin-table thead { display:none; }
