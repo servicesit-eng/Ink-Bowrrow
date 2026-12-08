@@ -1409,6 +1409,7 @@
         (tx.action === 'EXCHANGE' ? '<button type="button" class="btn-danger btn-sm" data-action="cancel-tx" data-tx-id="' + escapeAttr(tx.txId) + '">ยกเลิก</button>' : '') + '</div>';
       var itemLabel = detailItems.length ? '<details class="tx-items-details" open><summary>หมึก ' + detailItems.length + ' ชนิด · ยืมรวม ' + numberValue(tx.totalBorrowQty || tx.borrowQty) + '</summary>' + details + '</details>' : escapeHtml(action);
       var recordedPrinter = String(tx.printerName || '').trim();
+      if (recordedPrinter === '—') recordedPrinter = '';
       var printerCell = recordedPrinter
         ? '<span class="history-recorded-printer"><b>' + escapeHtml(recordedPrinter) + '</b></span>'
         : tx.printerId
