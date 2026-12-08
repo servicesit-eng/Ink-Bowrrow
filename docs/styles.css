@@ -651,6 +651,12 @@
   .tx-item-detail { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px solid var(--border); }
   .tx-item-detail > span { display:grid; gap:2px; }
   .tx-item-detail small { color:var(--muted); font-size:11px; }
+  .tx-item-detail small.tx-item-printers { display:block; margin-top:2px; color:var(--primary-dark); line-height:1.4; overflow-wrap:anywhere; }
+  .history-person { display:grid; gap:3px; min-width:0; }
+  .history-person small { display:block; color:var(--muted); line-height:1.4; overflow-wrap:anywhere; }
+  .history-recorded-printer { display:grid; gap:3px; }
+  .history-recorded-printer small { color:var(--muted); font-size:11px; }
+  .history-not-recorded { color:var(--muted); font-size:11px; }
   .migration-actions { margin:10px 0; }
   .history-filter-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px; margin:12px 0; }
   .history-filter-grid label { font-size:11px; }

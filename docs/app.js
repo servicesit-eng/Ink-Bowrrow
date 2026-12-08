@@ -1346,6 +1346,31 @@
     return labels[action] || action || '-';
   }
 
+  function formatHistoryDate(value) {
+    var raw = String(value || '').trim();
+    if (!raw) return '-';
+    var date = new Date(raw);
+    if (!isFinite(date.getTime())) return raw.slice(0, 10);
+    try { return date.toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' }); }
+    catch (error) { return raw.slice(0, 10); }
+  }
+
+  function getHistoryPrintersForInk(inkId) {
+    var data = state.adminData || {};
+    var printers = data.printers || [];
+    return (data.printerMappings || []).filter(function (mapping) {
+      return mapping.inkId === inkId && mapping.isActive;
+    }).sort(function (a, b) {
+      return numberValue(a.sortOrder) - numberValue(b.sortOrder);
+    }).map(function (mapping) {
+      return printers.filter(function (printer) {
+        return printer.printerId === mapping.printerId && printer.isActive;
+      })[0];
+    }).filter(Boolean).map(function (printer) {
+      return [printer.printerName, printer.model].filter(Boolean).join(' · ');
+    }).filter(function (name, index, all) { return name && all.indexOf(name) === index; });
+  }
+
   function renderRecentTransactions(items) {
     var node = $('recentTxBody');
     if (!node) return;
@@ -1353,7 +1378,7 @@
     var printerFilter = String($('historyPrinterFilter') && $('historyPrinterFilter').value || ''), inkFilter = String($('historyInkFilter') && $('historyInkFilter').value || '');
     var borrowerFilter = String($('historyBorrowerFilter') && $('historyBorrowerFilter').value || '').trim().toLowerCase();
     items = items.filter(function (tx) {
-      var day = String(tx.txDate || '').slice(0, 10);
+      var day = formatHistoryDate(tx.txDate);
       var hasInk = (tx.items || []).some(function (item) { return item.inkId === inkFilter; }) || tx.borrowInkId === inkFilter;
       return (!from || day >= from) && (!to || day <= to) && (!printerFilter || tx.printerId === printerFilter) && (!inkFilter || hasInk) && (!borrowerFilter || (String(tx.borrowerName || '') + ' ' + String(tx.department || '')).toLowerCase().indexOf(borrowerFilter) >= 0);
     });
@@ -1362,16 +1387,29 @@
     items.forEach(function (tx) {
       state.transactionById[tx.txId] = tx;
       var action = tx.isCancelled ? 'ยกเลิกรายการ' : actionLabel(tx.action);
-      var detailItems = (tx.items || []).length ? tx.items : (tx.borrowInkId ? [{ itemId: '', inkName: tx.borrowInkName, borrowQty: tx.borrowQty, returnQty: tx.returnQty, remainAfter: tx.remainAfter }] : []);
+      var detailItems = (tx.items || []).length ? tx.items : (tx.borrowInkId ? [{ itemId: '', inkId: tx.borrowInkId, inkName: tx.borrowInkName, borrowQty: tx.borrowQty, returnQty: tx.returnQty, remainAfter: tx.remainAfter }] : []);
       var details = detailItems.map(function (item) {
         var edit = !tx.isCancelled && item.itemId ? '<button type="button" class="btn-ghost btn-sm" data-action="correct-item" data-item-id="' + escapeAttr(item.itemId) + '">แก้ไขจำนวน</button>' : '';
-        return '<div class="tx-item-detail"><span><b>' + escapeHtml(item.inkName || '-') + '</b><small>ยืม ' + numberValue(item.borrowQty) + (item.returnQty ? ' · คืน ' + escapeHtml(item.returnInkName || item.inkName || '') + ' ' + numberValue(item.returnQty) : ' · ไม่มีคืน') + ' · คงเหลือ ' + numberValue(item.remainAfter) + '</small></span>' + edit + '</div>';
+        var compatiblePrinters = getHistoryPrintersForInk(item.inkId || '');
+        var printerInfo = compatiblePrinters.length
+          ? '<small class="tx-item-printers">เครื่องที่รองรับปัจจุบัน: ' + escapeHtml(compatiblePrinters.join(', ')) + '</small>'
+          : '<small class="tx-item-printers">ยังไม่มีข้อมูลจับคู่เครื่องพิมพ์</small>';
+        return '<div class="tx-item-detail"><span><b>' + escapeHtml(item.inkName || '-') + '</b><small>ยืม ' + numberValue(item.borrowQty) + (item.returnQty ? ' · คืน ' + escapeHtml(item.returnInkName || item.inkName || '') + ' ' + numberValue(item.returnQty) : ' · ไม่มีคืน') + ' · คงเหลือ ' + numberValue(item.remainAfter) + '</small>' + printerInfo + '</span>' + edit + '</div>';
       }).join('');
       var manage = tx.isCancelled ? '<span class="history-status history-status-cancelled">ยกเลิกแล้ว</span>' :
         '<div class="history-row-actions">' + (!tx.items.length ? '<button type="button" class="btn-warning btn-sm" data-action="correct-tx" data-tx-id="' + escapeAttr(tx.txId) + '">แก้ไข</button>' : '') +
         (tx.action === 'EXCHANGE' ? '<button type="button" class="btn-danger btn-sm" data-action="cancel-tx" data-tx-id="' + escapeAttr(tx.txId) + '">ยกเลิก</button>' : '') + '</div>';
-      var itemLabel = detailItems.length ? '<details class="tx-items-details"><summary>' + detailItems.length + ' ชนิด · ยืมรวม ' + numberValue(tx.totalBorrowQty || tx.borrowQty) + '</summary>' + details + '</details>' : escapeHtml(action);
-      html += '<tr><td data-label="วันที่">' + escapeHtml(tx.txDate) + '</td><td data-label="เครื่องพิมพ์">' + escapeHtml(tx.printerName || '—') + '</td><td data-label="ผู้ทำรายการ">' + escapeHtml(tx.borrowerName || '-') + '<small>' + escapeHtml(tx.department || '') + '</small></td><td data-label="รายการหมึก">' + itemLabel + renderCorrectedBadge(tx) + (tx.isCancelled ? '<small class="history-status-cancelled">' + escapeHtml(action) + '</small>' : '') + '</td><td data-label="หมายเหตุ">' + escapeHtml(tx.note || '') + '</td><td data-label="จัดการ">' + manage + '</td></tr>';
+      var itemLabel = detailItems.length ? '<details class="tx-items-details" open><summary>หมึก ' + detailItems.length + ' ชนิด · ยืมรวม ' + numberValue(tx.totalBorrowQty || tx.borrowQty) + '</summary>' + details + '</details>' : escapeHtml(action);
+      var printerData = state.adminData || {};
+      var recordedPrinter = String(tx.printerName || '').trim();
+      var printerRecord = (printerData.printers || []).filter(function (printer) { return printer.printerId === tx.printerId; })[0];
+      if (!recordedPrinter || recordedPrinter === '—') recordedPrinter = printerRecord ? printerRecord.printerName : '';
+      var printerModel = printerRecord && printerRecord.model && recordedPrinter !== printerRecord.model ? printerRecord.model : '';
+      var printerCell = recordedPrinter
+        ? '<span class="history-recorded-printer"><b>' + escapeHtml(recordedPrinter) + '</b>' + (printerModel ? '<small>' + escapeHtml(printerModel) + '</small>' : '') + '</span>'
+        : '<span class="history-not-recorded">ไม่ได้ระบุเครื่องในรายการ</span>';
+      var personCell = '<span class="history-person"><b>' + escapeHtml(tx.borrowerName || '-') + '</b><small>หน่วยงาน: ' + escapeHtml(tx.department || 'ไม่ระบุ') + '</small></span>';
+      html += '<tr><td data-label="วันที่บันทึก">' + escapeHtml(formatHistoryDate(tx.txDate)) + '</td><td data-label="เครื่องในรายการ">' + printerCell + '</td><td data-label="ผู้ทำรายการ">' + personCell + '</td><td data-label="หมึก / เครื่องรองรับ">' + itemLabel + renderCorrectedBadge(tx) + (tx.isCancelled ? '<small class="history-status-cancelled">' + escapeHtml(action) + '</small>' : '') + '</td><td data-label="หมายเหตุ">' + escapeHtml(tx.note || '') + '</td><td data-label="จัดการ">' + manage + '</td></tr>';
     });
     node.innerHTML = html;
   }
