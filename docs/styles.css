@@ -923,7 +923,7 @@
   .admin-sidebar { top:88px; padding:8px; border-color:#D7E1C8; }
   .admin-tab-btn { min-height:42px; color:#61714D; }
   .admin-tab-btn.active { color:#365A0A; background:#E0EAD3; box-shadow:inset 3px 0 0 #698A41; }
-  .admin-panel-header h2 { color:#365A0A; }
+  .admin-panel-header h2 { color:var(--primary-dark); }
   .admin-tab-panel > .card { border-radius:14px; border-color:#D7E1C8; }
   .stat-grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
   .stat { color:#365A0A; background:#E0EAD3; }
