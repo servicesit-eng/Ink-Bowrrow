@@ -711,6 +711,7 @@
     .history-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .transaction-history-table tr { margin-bottom:12px; padding:10px 12px; border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); }
     .transaction-history-table td { gap:6px; padding:8px 0; }
+    .transaction-history-table .tx-items-details { min-width:0; width:100%; }
     .history-filter-grid input,.history-filter-grid select { min-height:42px; font-size:16px; }
     .ink-admin-table,.ink-admin-table tbody { display:block; width:100%; min-width:0; }
     .ink-admin-table thead { display:none; }
