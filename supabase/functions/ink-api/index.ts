@@ -41,6 +41,17 @@ function validateBorrowerText(value: unknown, label: string) {
   }
   return text;
 }
+function normalizeDepartmentName(value: unknown) {
+  return String(value || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+}
+async function validateSystemDepartment(value: unknown) {
+  const requested = String(value || '').trim();
+  if (!requested) throw new Error('กรุณากรอกหน่วยงาน');
+  const departments = await getRows('departments', 'select=department_name&order=department_name.asc&limit=5000');
+  const match = departments.find((row: any) => normalizeDepartmentName(row.department_name) === normalizeDepartmentName(requested));
+  if (!match) throw new Error('กรุณาเลือกหน่วยงานจากรายการในระบบให้ครบถ้วน');
+  return String(match.department_name || '').trim();
+}
 function normalizePrinter(row: any) {
   const printer = camel(row);
   let shortcuts = printer.shortcutsJson;
@@ -240,7 +251,7 @@ async function handleAction(action: string, args: any[], request: Request) {
   if (action === 'submitPrinterTransaction') {
     const transaction = args[0] || {};
     transaction.borrowerName = validateBorrowerText(transaction.borrowerName, 'ชื่อผู้ทำรายการ');
-    transaction.department = validateBorrowerText(transaction.department, 'หน่วยงาน');
+    transaction.department = await validateSystemDepartment(transaction.department);
     const result = await rest('rpc/submit_printer_transaction', { method: 'POST', body: JSON.stringify({ p_payload: args[0] || {} }) });
     return result;
   }

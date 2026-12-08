@@ -235,7 +235,7 @@
     if (cancelTxForm) cancelTxForm.addEventListener('submit', submitCancelTx);
     if (printerForm) printerForm.addEventListener('submit', savePrinterForm);
     bindInput('borrowerName', validateLettersOnlyField);
-    bindInput('department', validateLettersOnlyField);
+    bindInput('department', clearDepartmentValidation);
     bindInput('printerSearch', renderUserPrinters);
     bindInput('inkSearch', filterUserInkOptions);
     bindChange('newInkCategory', function () { if ($('newInkUnit')) $('newInkUnit').value = this.value === 'REFILL_INK' ? 'ขวด' : 'ตลับ'; });
@@ -301,6 +301,49 @@
     var valid = /^[A-Za-z\u0E01-\u0E2E\u0E30-\u0E3A\u0E40-\u0E4E\s]*$/u.test(value);
     field.setCustomValidity(valid ? '' : 'กรุณากรอกเฉพาะตัวอักษรไทยหรืออังกฤษและเว้นวรรคเท่านั้น');
     return valid;
+  }
+
+  function clearDepartmentValidation(event) {
+    var field = event && event.target ? event.target : this;
+    if (field && typeof field.setCustomValidity === 'function') field.setCustomValidity('');
+  }
+
+  function validateTransactionIdentity() {
+    var borrowerField = $('borrowerName');
+    var departmentField = $('department');
+    if (!borrowerField || !departmentField) return null;
+
+    validateLettersOnlyField({ target: borrowerField });
+    var borrowerName = String(borrowerField.value || '').trim();
+    if (!borrowerName) {
+      borrowerField.setCustomValidity('กรุณากรอกชื่อผู้ทำรายการ');
+      borrowerField.reportValidity();
+      return null;
+    }
+    if (!borrowerField.checkValidity()) {
+      borrowerField.reportValidity();
+      showToast('กรุณากรอกชื่อผู้ทำรายการให้ถูกต้อง', 'error');
+      return null;
+    }
+
+    departmentField.setCustomValidity('');
+    var typedDepartment = String(departmentField.value || '').trim();
+    if (!typedDepartment) {
+      departmentField.setCustomValidity('กรุณากรอกหน่วยงาน');
+      departmentField.reportValidity();
+      return null;
+    }
+
+    var department = findSystemDepartment(typedDepartment);
+    if (!department) {
+      departmentField.setCustomValidity('กรุณาเลือกหน่วยงานจากรายการในระบบให้ครบถ้วน');
+      departmentField.reportValidity();
+      showToast('กรุณาเลือกหน่วยงานจากรายการในระบบ', 'error');
+      return null;
+    }
+
+    departmentField.value = department;
+    return { borrowerName: borrowerName, department: department };
   }
 
   var IMAGE_POPUP_SELECTOR = '.gas-stock-card .stock-product-photo img, .stock-card .stock-product-photo img, .stock-printer-card .stock-printer-image, .user-printer-card img, .user-ink-image, .selected-ink-visual img, .ink-image-preview img, .printer-admin-card > img, .printer-image-preview img, .site-logo-preview-img'; var imagePopupReturnFocus = null; function getImagePopupTarget(node) { return node && node.closest ? node.closest(IMAGE_POPUP_SELECTOR) : null; } function openImagePopup(image) { var modal = $('imagePopupModal'), preview = $('imagePopupImage'); if (!modal || !preview || !image || !image.src) return; imagePopupReturnFocus = image; preview.src = image.currentSrc || image.src; preview.alt = image.alt || 'รูปภาพขนาดใหญ่'; text('imagePopupCaption', image.alt || ''); modal.classList.add('show'); document.body.classList.add('image-popup-open'); var close = $('closeImagePopupBtn'); if (close) close.focus(); } function closeImagePopup() { var modal = $('imagePopupModal'); if (!modal) return; modal.classList.remove('show'); document.body.classList.remove('image-popup-open'); var restore = imagePopupReturnFocus; imagePopupReturnFocus = null; if (restore && typeof restore.focus === 'function') restore.focus(); } function handleDelegatedClick(event) {
@@ -626,9 +669,8 @@
 
   function submitTransaction(event) {
     event.preventDefault();
-    var borrowerField = $('borrowerName'), departmentField = $('department');
-    validateLettersOnlyField({ target: borrowerField }); validateLettersOnlyField({ target: departmentField });
-    if (!borrowerField.checkValidity() || !departmentField.checkValidity()) { showToast('กรุณากรอกชื่อและหน่วยงานเป็นตัวอักษรไทยหรืออังกฤษเท่านั้น', 'error'); return; }
+    var identity = validateTransactionIdentity();
+    if (!identity) return;
     var items = collectUserItems();
     if (!state.selectedPrinterId) { showToast('กรุณาเลือกเครื่องพิมพ์ก่อน', 'error'); return; }
     if (!items.length) { showToast('กรุณาเลือกหมึกอย่างน้อย 1 ชนิด', 'error'); return; }
@@ -638,7 +680,7 @@
     });
     if (invalid) { var invalidInk = findInk(invalid.inkId); showToast(invalidInk && invalidInk.returnRequired !== false && Number(invalid.returnQty) < 1 ? 'หมึก ' + invalidInk.inkName + ' ต้องคืนอย่างน้อย 1 ชิ้น' : 'ตรวจสอบจำนวน ' + (invalidInk ? invalidInk.inkName : 'หมึก') + ' ต้องไม่เกินคงเหลือ ' + (invalidInk ? invalidInk.stockQty : 0), 'error'); return; }
     state.pendingTransactionPayload = {
-      printerId: state.selectedPrinterId, borrowerName: borrowerField.value.trim(), department: departmentField.value.trim(),
+      printerId: state.selectedPrinterId, borrowerName: identity.borrowerName, department: identity.department,
       items: items, note: $('note') ? $('note').value : '',
     };
     renderTransactionReview(state.pendingTransactionPayload);
@@ -685,14 +727,15 @@
     try {
       var profile = JSON.parse(saved);
       if ($('borrowerName') && !$('borrowerName').value) $('borrowerName').value = profile.lastName || '';
-      if ($('department') && !$('department').value) $('department').value = profile.lastDepartment || '';
+      var savedDepartment = findSystemDepartment(profile.lastDepartment || '');
+      if ($('department') && !$('department').value && savedDepartment) $('department').value = savedDepartment;
     } catch (error) { safeStorageRemove(getLocalStorage(), 'INK_RECENT_USER_PROFILE_V1'); }
   }
 
   function rememberRecentUserProfile(event) {
     var changedField = event && event.currentTarget ? event.currentTarget.id : '';
     var name = String($('borrowerName') && $('borrowerName').value || '').trim();
-    var department = String($('department') && $('department').value || '').trim();
+    var department = findSystemDepartment($('department') && $('department').value || '');
     var profile = {};
     try { profile = JSON.parse(safeStorageGet(getLocalStorage(), 'INK_RECENT_USER_PROFILE_V1') || '{}'); } catch (error) {}
     if (name) profile.names = [name].concat(profile.names || []).filter(function (value, index, all) { return value && all.indexOf(value) === index; }).slice(0, 8);
@@ -1696,7 +1739,18 @@
   }
 
   function normalizeSuggestionQuery(value) {
-    return String(value || '').trim().toLocaleLowerCase();
+    return String(value || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  }
+
+  function findSystemDepartment(value) {
+    var query = normalizeSuggestionQuery(value);
+    if (!query) return '';
+    var departments = uniqueSuggestionValues((state.departments || []).map(function (row) {
+      return row.departmentName || row.department_name || row.name || '';
+    }));
+    return departments.filter(function (department) {
+      return normalizeSuggestionQuery(department) === query;
+    })[0] || '';
   }
 
   function renderSearchableOptions(field, queryValue) {
@@ -1711,7 +1765,11 @@
       return '<button type="button" class="searchable-option" role="option" id="' + escapeAttr(field.id) + '-option-' + index + '" aria-selected="false" data-search-value="' + escapeAttr(value) + '">' + escapeHtml(value) + '</button>';
     }).join('');
     if (!matches.length) {
-      menu.innerHTML = '<div class="searchable-empty" role="presentation">' + (query ? 'ไม่พบรายการที่ตรงกัน · พิมพ์ชื่อเองได้' : 'ยังไม่มีรายการให้เลือก · พิมพ์ข้อมูลได้เลย') + '</div>';
+      var isDepartmentField = field.id === 'department';
+      var emptyMessage = isDepartmentField
+        ? (query ? 'ไม่พบหน่วยงานนี้ในระบบ · เลือกจากรายการที่มีเท่านั้น' : 'ยังไม่มีหน่วยงานในระบบ · กรุณาติดต่อผู้ดูแล')
+        : (query ? 'ไม่พบรายการที่ตรงกัน · พิมพ์ชื่อเองได้' : 'ยังไม่มีรายการให้เลือก · พิมพ์ข้อมูลได้เลย');
+      menu.innerHTML = '<div class="searchable-empty" role="presentation">' + emptyMessage + '</div>';
     } else if (matches.length > visible.length) {
       menu.innerHTML += '<div class="searchable-more" role="presentation">แสดง 40 รายการแรก · พิมพ์เพิ่มเพื่อค้นหา</div>';
     }
@@ -1987,11 +2045,8 @@
 
   function submitTransaction(event) {
     event.preventDefault();
-    var borrowerField = $('borrowerName');
-    var departmentField = $('department');
-    validateLettersOnlyField({ target: borrowerField });
-    validateLettersOnlyField({ target: departmentField });
-    if (!borrowerField.checkValidity() || !departmentField.checkValidity()) { showToast('กรุณากรอกชื่อและหน่วยงานเป็นตัวอักษรไทยหรืออังกฤษเท่านั้น', 'error'); return; }
+    var identity = validateTransactionIdentity();
+    if (!identity) return;
     var items = collectUserItems();
     if (!items.length) { showToast('กรุณาเลือกชนิดหมึกที่รับใหม่', 'error'); return; }
     var item = items[0];
@@ -2003,7 +2058,7 @@
     if (ink.returnRequired !== false && (!item.returnInkId || returnQty !== borrowQty)) { showToast('หมึกชนิดนี้ต้องคืนชนิดเดียวกันหรือจำนวนเท่ากับที่รับใหม่', 'error'); return; }
     if ($('returnEnabled') && $('returnEnabled').checked && (!returnInk || !Number.isInteger(returnQty) || returnQty < 1)) { showToast('กรุณาเลือกชนิดหมึกเก่าและจำนวนที่คืน', 'error'); return; }
     if (ink.returnSameType && item.returnInkId !== item.inkId) { showToast('หมึกชนิดนี้ต้องคืนชนิดเดียวกับที่รับใหม่', 'error'); return; }
-    state.pendingTransactionPayload = { printerId: '', borrowerName: borrowerField.value.trim(), department: departmentField.value.trim(), items: items, note: $('note') ? $('note').value.trim() : '' };
+    state.pendingTransactionPayload = { printerId: '', borrowerName: identity.borrowerName, department: identity.department, items: items, note: $('note') ? $('note').value.trim() : '' };
     renderTransactionReview(state.pendingTransactionPayload);
     addClass('transactionReviewModal', 'show', true);
   }
