@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ระบบรับ-คืนหมึก</title>
-  <link rel="stylesheet" href="./styles.css?v=2026120804">
+  <link rel="stylesheet" href="./styles.css?v=2026122101">
 </head>
 <body data-initial-ink-id="" data-initial-page="">
 
@@ -33,6 +33,18 @@
     <!-- 2. USER FORM PAGE                          -->
     <!-- ========================================== -->
     <section id="formPage">
+      <section class="user-guide card" aria-labelledby="userGuideTitle">
+        <div class="user-guide-heading">
+          <span class="user-guide-icon" aria-hidden="true">?</span>
+          <div><p class="section-kicker">คู่มือฉบับย่อ</p><h2 id="userGuideTitle">ทำรายการรับ–คืนหมึกใน 3 ขั้นตอน</h2></div>
+        </div>
+        <ol class="user-guide-steps">
+          <li><span>1</span><div><strong>กรอกชื่อและหน่วยงาน</strong><small>เลือกหน่วยงานจากรายการที่ระบบแสดง</small></div></li>
+          <li><span>2</span><div><strong>เลือกหมึกและจำนวน</strong><small>ถ้ามีตลับเก่าคืน ให้เปิดตัวเลือกคืนหมึกเก่า</small></div></li>
+          <li><span>3</span><div><strong>ตรวจรายการแล้วกดบันทึก</strong><small>ตรวจชื่อหมึกและจำนวนให้ถูกต้องก่อนยืนยัน</small></div></li>
+        </ol>
+        <p class="user-guide-note">ติดขัดระหว่างทำรายการ? ติดต่อหน่วยงานสารสนเทศ (IT) ได้จากช่องทางด้านล่าง</p>
+      </section>
       <div class="grid user-workspace gas-user-workspace">
         <div class="card user-form-card gas-user-form-card">
           <div class="section-heading">
@@ -98,6 +110,18 @@
           </div>
         </div>
       </div>
+      <section class="user-support card" aria-labelledby="userSupportTitle">
+        <div class="user-support-intro">
+          <p class="section-kicker">ต้องการความช่วยเหลือ</p>
+          <h2 id="userSupportTitle">ติดต่อหน่วยงานสารสนเทศ (IT)</h2>
+          <p>หากเลือกหน่วยงานไม่ได้ บันทึกรายการไม่สำเร็จ หรือพบข้อมูลสต็อกผิดปกติ ติดต่อทีม IT ได้โดยตรง</p>
+        </div>
+        <div class="user-support-actions">
+          <a class="support-link" href="mailto:service.dontum@gmail.com"><span aria-hidden="true">✉</span><span><small>อีเมล</small><strong>service.dontum@gmail.com</strong></span></a>
+          <a class="support-link" href="tel:0614837286"><span aria-hidden="true">☎</span><span><small>โทรศัพท์</small><strong>061-483-7286</strong></span></a>
+          <div class="support-link support-line"><span aria-hidden="true">LINE</span><span><small>LINE ID</small><strong>0614837286</strong></span></div>
+        </div>
+      </section>
     </section>
 
     <!-- ========================================== -->
