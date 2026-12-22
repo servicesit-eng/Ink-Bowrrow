@@ -955,6 +955,9 @@
   .support-link { display:flex; align-items:center; gap:9px; min-width:0; min-height:54px; padding:9px 10px; border:1px solid #D7E1C8; border-radius:10px; color:#365A0A; background:#FAFCF8; text-decoration:none; }
   a.support-link:hover { border-color:#90A872; background:#F2F6EB; }
   .support-link > span:first-child { display:grid; place-items:center; width:30px; height:30px; flex:0 0 auto; border-radius:8px; color:#365A0A; background:#E0EAD3; font-weight:800; }
+  .support-link .support-icon { width:34px; height:34px; }
+  .support-icon svg { display:block; width:20px; height:20px; }
+  .support-icon-line { color:#fff !important; background:#06C755 !important; }
   .support-link > span:last-child { display:grid; gap:2px; min-width:0; }
   .support-link small { color:#61714D; font-size:10px; }
   .support-link strong { overflow-wrap:anywhere; font-size:11px; }
